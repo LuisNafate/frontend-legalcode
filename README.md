@@ -27,3 +27,4 @@ pnpm build
 El mock usa `sessionStorage`, normaliza el correo y guarda únicamente un resumen SHA-256 de la contraseña para la simulación. No representa seguridad de producción ni sustituye la autenticación de Django.
 
 `prototype-html/` conserva las 19 vistas estáticas como referencia visual y para exportación a Figma. La fuente maestra de identidad permanece en `contexto/identidad/`.
+

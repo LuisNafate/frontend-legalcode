@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LegalCode: aprende derecho digital jugando.">
+  <title>LegalCode · Derecho digital para devs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=19">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="topbar">
+    <a class="brand" href="#inicio" data-route="inicio" aria-label="LegalCode, inicio">
+      <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+      <span>LegalCode</span>
+    </a>
+    <nav class="primary-nav" aria-label="Navegación principal">
+      <a class="nav-link active" href="#inicio" data-route="inicio">Inicio</a>
+      <a class="nav-link" href="#cursos" data-route="cursos">Cursos</a>
+      <a class="nav-link" href="#juegos" data-route="juegos">Juegos</a>
+      <a class="nav-link" href="#auditor" data-route="auditor">Auditor</a>
+      <a class="nav-link" href="#admin" data-route="admin">Administrar</a>
+    </nav>
+    <div class="status-cluster" aria-label="Estado del estudiante">
+      <span class="stat-pill" title="Estrellas obtenidas">128 estrellas</span>
+      <a class="avatar" href="#perfil" data-route="perfil" aria-label="Abrir perfil de Luis">LN</a>
+    </div>
+    <button class="menu-button" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
+  </header>
+
+  <main id="contenido">
+    <section class="view active" id="inicio" data-view="inicio" aria-labelledby="home-title">
+      <div class="hero-wrap">
+        <div class="hero-copy">
+          <h1 id="home-title">Aprende la ley.<br><span>Programa mejor.</span></h1>
+          <p>Aprende derecho digital con lecciones breves, retos y casos reales para construir software responsable en México.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#curso-lfpdppp" data-route="curso">Continuar mi ruta <span aria-hidden="true">→</span></a>
+            <a class="button secondary" href="#cursos" data-route="cursos">Explorar cursos</a>
+          </div>
+          <div class="trust-note"><strong>12 min</strong> para tu siguiente logro · <strong>sin rachas que perder</strong></div>
+        </div>
+        <div class="hero-art" aria-label="Lex, la mascota de LegalCode, te acompaña en tu aprendizaje">
+          <span class="hero-orbit orbit-one" aria-hidden="true"></span><span class="hero-orbit orbit-two" aria-hidden="true"></span>
+          <div class="lex-message"><span>LEX RECOMIENDA</span><strong>Hoy: aviso de privacidad</strong><small>Un reto de 12 minutos</small></div>
+          <img src="../public/brand/lex-transparent.png" alt="Lex, dinosaurio verde con boina, lentes y portapapeles">
+          <div class="hero-lesson-card"><div><span>NIVEL ACTUAL</span><strong>Aviso de privacidad</strong></div><div class="lesson-progress-mini"><i></i></div><b>4 de 10 retos</b></div>
+        </div>
+      </div>
+
+      <section class="continue-section" aria-labelledby="continue-title">
+        <div class="section-heading">
+          <div><h2 id="continue-title">Tu siguiente paso</h2></div>
+          <a href="#cursos" data-route="cursos">Ver todos los cursos <span aria-hidden="true">→</span></a>
+        </div>
+        <article class="continue-card">
+          <div class="course-symbol shield" aria-hidden="true">LC</div>
+          <div class="course-copy"><span class="course-tag">PRIVACIDAD · NIVEL 2 DE 5</span><h3>Protección de datos personales</h3><p>Aprende cuándo pedir consentimiento y cómo redactar un aviso claro.</p></div>
+          <div class="course-meter"><div class="ring"><span>40%</span></div><small>4 de 10 retos</small></div>
+          <a class="round-button" href="#curso-lfpdppp" data-route="curso" aria-label="Continuar Protección de datos personales">→</a>
+        </article>
+      </section>
+
+      <section class="explore-strip" aria-labelledby="explore-title">
+        <div class="section-heading compact"><div><h2 id="explore-title">Aprende a tu manera</h2></div></div>
+        <div class="mode-grid">
+          <article class="mode-card yellow"><div class="mode-icon icon-book" aria-hidden="true"></div><h3>Cursos guiados</h3><p>Avanza paso a paso hasta tu certificado.</p><a href="#cursos" data-route="cursos">Ver rutas →</a></article>
+          <article class="mode-card blue"><div class="mode-icon icon-game" aria-hidden="true"></div><h3>Juegos rápidos</h3><p>Practica un tema en menos de cinco minutos.</p><a href="#juegos" data-route="juegos">Ir a jugar →</a></article>
+          <article class="mode-card pink"><div class="mode-icon icon-check" aria-hidden="true"></div><h3>Audita tu proyecto</h3><p>Descubre qué le falta legalmente a tu app.</p><a href="#auditor" data-route="auditor">Iniciar auditoría →</a></article>
+        </div>
+      </section>
+    </section>
+
+    <section class="view catalog-view" data-view="cursos" aria-labelledby="courses-title">
+      <div class="page-intro"><span class="intro-label"><i></i> Rutas de aprendizaje</span><h1 id="courses-title">La ley como <span>habilidad práctica.</span></h1><p>Cada curso combina una guía visual, ejercicios cortos y un examen final de maestría.</p></div>
+      <div class="filter-row" role="group" aria-label="Filtrar cursos"><button class="chip active">Todos</button><button class="chip">Privacidad</button><button class="chip">Autoría</button><button class="chip">Comercio digital</button></div>
+      <div class="course-grid">
+        <article class="catalog-card featured"><div class="catalog-visual green"><b>Datos<br>seguros</b></div><div class="catalog-body"><span class="course-tag">En progreso · 5 niveles</span><h2>Protección de datos personales</h2><p>Domina consentimiento, avisos de privacidad y derechos ARCO con casos de software.</p><div class="meta"><span>45 min</span><span>40% completado</span></div><a class="button primary" href="#curso-lfpdppp" data-route="curso">Continuar curso →</a></div></article>
+        <article class="catalog-card"><div class="catalog-visual orange"><b>Código<br>con autor</b></div><div class="catalog-body"><span class="course-tag">Nuevo · 4 niveles</span><h2>Derecho de autor y software</h2><p>Protege tu código y entiende licencias, autoría y uso legítimo.</p><div class="meta"><span>35 min</span><span>Sin comenzar</span></div><button class="button secondary">Comenzar curso</button></div></article>
+        <article class="catalog-card"><div class="catalog-visual purple"><b>Firma<br>digital</b></div><div class="catalog-body"><span class="course-tag">Próximamente</span><h2>Firma electrónica avanzada</h2><p>Mensajes de datos, identidad digital y no repudio para tus productos.</p><div class="meta"><span>30 min</span><span>5 niveles</span></div><button class="button secondary" disabled>Avísame</button></div></article>
+      </div>
+    </section>
+
+    <section class="view course-view" data-view="curso" aria-labelledby="path-title">
+      <div class="course-header">
+        <a class="back-link" href="#cursos" data-route="cursos">← Todos los cursos</a>
+        <div class="course-title-row"><div><span class="course-tag light">CURSO 01 · PRIVACIDAD</span><h1 id="path-title">Protección de datos personales</h1><p>LFPDPPP aplicada a productos digitales.</p></div><div class="header-progress"><strong>40%</strong><span>2 de 5 niveles</span><div><i></i></div></div></div>
+      </div>
+      <div class="path-layout">
+        <aside class="course-outline">
+          <h2>Antes de comenzar</h2>
+          <button class="outline-item done"><span>OK</span><div><b>Guía esencial</b><small>Conceptos que debes saber</small></div></button>
+          <button class="outline-item active"><span>2</span><div><b>Aviso de privacidad</b><small>Tu nivel actual</small></div></button>
+          <div class="lex-tip"><img src="../public/brand/lex-transparent.png" alt=""><p><strong>Tip de Lex</strong>Lee primero el caso. La respuesta suele estar en el propósito de los datos.</p></div>
+        </aside>
+        <div class="learning-path">
+          <div class="path-sky"><span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span></div>
+          <svg class="trail" viewBox="0 0 700 950" preserveAspectRatio="none" aria-hidden="true"><path class="trail-shadow" d="M350 30 C600 120 570 260 340 300 S90 500 350 555 S610 760 350 920"/><path class="trail-line" d="M350 30 C600 120 570 260 340 300 S90 500 350 555 S610 760 350 920"/></svg>
+          <div class="level level-1 complete" tabindex="0"><span class="stars">3 estrellas</span><button aria-label="Nivel 1 completado">OK</button><div><b>Nivel 1</b><small>¿Qué es un dato personal?</small></div></div>
+          <div class="level level-2 current" tabindex="0"><span class="status">CONTINUAR</span><button aria-label="Continuar nivel 2">2</button><div><b>Nivel 2</b><small>Aviso de privacidad</small></div></div>
+          <div class="level level-3 locked" tabindex="0"><button aria-label="Nivel 3 bloqueado">3</button><div><b>Nivel 3</b><small>Consentimiento válido</small></div></div>
+          <div class="level level-4 locked" tabindex="0"><button aria-label="Nivel 4 bloqueado">4</button><div><b>Nivel 4</b><small>Derechos ARCO</small></div></div>
+          <div class="level level-5 locked final" tabindex="0"><span class="status">MAESTRÍA</span><button aria-label="Examen final bloqueado">F</button><div><b>Prueba final</b><small>Obtén tu certificado</small></div></div>
+          <button class="start-panel" id="start-level"><span><small>SIGUIENTE RETO</small><strong>Identifica un aviso completo</strong></span><b>Comenzar →</b></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view placeholder-view" data-view="juegos"><div class="placeholder-art blue"></div><span class="intro-label"><i></i> Práctica libre</span><h1>Juega y decide.</h1><p>Esta sección se diseñará con minijuegos individuales conectados a cada curso.</p><a class="button primary" href="#curso-lfpdppp" data-route="curso">Practicar privacidad →</a></section>
+    <section class="view placeholder-view" data-view="auditor"><div class="placeholder-art pink"></div><span class="intro-label"><i></i> Diagnóstico guiado</span><h1>Audita tu proyecto.</h1><p>Lex revisará contigo privacidad, seguridad, licencias y firma electrónica.</p><button class="button primary">Crear mi primera auditoría →</button></section>
+
+    <!-- Pantallas complementarias: el mismo HTML es la fuente para Figma -->
+    <section class="view auth-screen" data-view="login">
+      <div class="auth-art"><img src="../public/brand/lex-transparent.png" alt="Lex te da la bienvenida"><p>La ley también se puede aprender jugando.</p></div>
+      <div class="auth-panel"><a class="brand" href="#inicio" data-route="inicio"><span class="brand-mark">&lt;/&gt;</span><span>LegalCode</span></a><span class="intro-label"><i></i> Bienvenido de nuevo</span><h1>Continúa construyendo software responsable.</h1><label>Correo electrónico<input type="email" value="243728@ids.upchiapas.edu.mx"></label><label>Contraseña<input type="password" value="legalcode"></label><a class="button primary full" href="#inicio" data-route="inicio">Iniciar sesión</a><button class="button secondary full">Continuar con Google</button><a href="#">¿Olvidaste tu contraseña?</a></div>
+    </section>
+
+    <section class="view onboarding-screen" data-view="onboarding">
+      <div class="step-dots"><i class="active"></i><i></i><i></i></div><div class="onboarding-copy"><span class="intro-label"><i></i> Configura tu experiencia</span><h1>¿Qué quieres dominar primero?</h1><p>Adaptaremos tu primera ruta. Podrás cambiarla cuando quieras.</p><div class="choice-grid"><button class="choice active"><b>Privacidad</b><span>Datos personales y derechos ARCO</span></button><button class="choice"><b>Derecho de autor</b><span>Código, licencias y atribución</span></button><button class="choice"><b>Firma electrónica</b><span>Identidad y no repudio</span></button></div><a class="button primary" href="#inicio" data-route="inicio">Crear mi ruta →</a></div><img src="../public/brand/lex-transparent.png" alt="Lex sostiene su portapapeles">
+    </section>
+
+    <section class="view workspace-view" data-view="glosario">
+      <div class="workspace-head"><a href="#curso-lfpdppp" data-route="curso">← Volver al curso</a><span>Guía esencial</span><h1>Lo que debes saber antes de comenzar</h1><p>Seis conceptos para entender la protección de datos en productos digitales.</p></div>
+      <div class="glossary-layout"><div class="term-list"><button class="active"><span>1</span>Dato personal</button><button><span>2</span>Dato sensible</button><button><span>3</span>Titular</button><button><span>4</span>Responsable</button><button><span>5</span>Consentimiento</button><button><span>6</span>Tratamiento</button></div><article class="definition-card"><span class="term-count">Concepto 1 de 6</span><h2>Dato personal</h2><p>Cualquier información concerniente a una persona física identificada o identificable.</p><div class="code-example"><small>En una aplicación</small><code>correo@ejemplo.mx<br>IP: 192.0.2.24<br>ID de usuario: 7421</code></div><aside><b>Lex explica</b> No tiene que incluir el nombre. Si permite reconocer a alguien, debe protegerse.</aside><footer><span>LFPDPPP · Art. 3, fracción V</span><button class="button primary">Siguiente concepto →</button></footer></article></div>
+    </section>
+
+    <section class="view exercise-screen" data-view="leccion">
+      <header class="exercise-head"><a href="#curso-lfpdppp" data-route="curso">×</a><div class="exercise-meter"><i></i></div><span>3 vidas</span></header><div class="exercise-body"><span class="course-tag">Reto 1 de 10 · Verdadero o falso</span><h1>Un correo electrónico puede ser un dato personal.</h1><p>Decide si la afirmación es correcta conforme a la LFPDPPP.</p><div class="big-answer-grid"><button>Verdadero</button><button>Falso</button></div><button class="button primary check-answer">Comprobar respuesta</button></div>
+    </section>
+
+    <section class="view exercise-screen" data-view="emparejar">
+      <header class="exercise-head"><a href="#curso-lfpdppp" data-route="curso">×</a><div class="exercise-meter half"><i></i></div><span>2 vidas</span></header><div class="exercise-body wide"><span class="course-tag">Reto 6 de 10 · Relaciona conceptos</span><h1>Une cada dato con su categoría.</h1><p>Selecciona una tarjeta de cada columna para formar una pareja.</p><div class="match-board"><div><button class="selected">Huella digital</button><button>Correo institucional</button><button>Historial médico</button></div><div><button>Dato personal</button><button class="selected">Dato sensible</button><button>Identificador biométrico</button></div></div><button class="button primary check-answer">Comprobar parejas</button></div>
+    </section>
+
+    <section class="view result-screen" data-view="resultado"><div class="result-burst"></div><img src="../public/brand/lex-transparent.png" alt="Lex celebra tu resultado"><span class="intro-label"><i></i> Nivel completado</span><h1>¡Excelente trabajo!</h1><p>Ya puedes reconocer datos personales dentro de un producto digital.</p><div class="result-stats"><div><strong>8/10</strong><span>Respuestas correctas</span></div><div><strong>4</strong><span>Estrellas obtenidas</span></div><div><strong>6:42</strong><span>Tiempo</span></div></div><div><a class="button primary" href="#curso-lfpdppp" data-route="curso">Continuar mi ruta →</a><button class="button secondary">Repasar errores</button></div></section>
+
+    <section class="view games-screen" data-view="juego"><div class="game-hud"><a href="#juegos" data-route="juegos">← Salir</a><div><b>Privacidad exprés</b><span>Pregunta 4 de 8</span></div><strong>1,250 pts</strong></div><div class="game-stage"><div class="timer-ring">18</div><span class="course-tag">Caso rápido</span><h1>Tu app solicita ubicación para mostrar el clima.</h1><p>¿Cuál es la acción correcta antes de recopilarla?</p><div class="game-options"><button><span>A</span>Pedir permiso y explicar la finalidad</button><button><span>B</span>Recopilarla por ser necesaria</button><button><span>C</span>Guardarla sin identificar al usuario</button></div></div></section>
+
+    <section class="view workspace-view" data-view="auditor-proyectos"><div class="workspace-head row"><div><span class="intro-label"><i></i> Auditor normativo</span><h1>Mis proyectos</h1><p>Revisa y mejora el cumplimiento de tus productos.</p></div><a class="button primary" href="#auditor-cuestionario" data-route="auditor-cuestionario">Nueva auditoría →</a></div><div class="project-grid"><article><span class="status-pill warning">Requiere atención</span><h2>UPChiapas Móvil</h2><p>Aplicación móvil · Actualizado hoy</p><div class="compliance-score"><strong>68%</strong><i><b></b></i></div><a href="#auditor-reporte" data-route="auditor-reporte">Ver diagnóstico →</a></article><article><span class="status-pill good">Conforme</span><h2>API Biblioteca</h2><p>Backend / API · 28 oct 2026</p><div class="compliance-score"><strong>92%</strong><i><b style="width:92%"></b></i></div><a href="#auditor-reporte" data-route="auditor-reporte">Ver diagnóstico →</a></article><article class="new-project"><b>+</b><h2>Registrar proyecto</h2><p>Comienza un diagnóstico guiado.</p></article></div></section>
+
+    <section class="view audit-question" data-view="auditor-cuestionario"><aside><a href="#auditor-proyectos" data-route="auditor-proyectos">← Guardar y salir</a><h2>UPChiapas Móvil</h2><p>Aplicación móvil</p><ol><li class="done">Datos del proyecto</li><li class="active">Privacidad</li><li>Seguridad</li><li>Licencias</li><li>Resultado</li></ol></aside><main><span class="course-tag">Privacidad · 2 de 5</span><h1>¿Tu aplicación muestra un aviso de privacidad antes de recopilar datos?</h1><p>Considera el primer momento en que solicitas nombre, correo, ubicación u otro dato.</p><div class="audit-answers"><button><b>Sí</b><span>El usuario puede consultarlo antes de continuar.</span></button><button><b>Parcialmente</b><span>Existe, pero aparece después o está incompleto.</span></button><button><b>No</b><span>Todavía no contamos con uno.</span></button></div><footer><button class="button secondary">← Anterior</button><button class="button primary">Guardar y continuar →</button></footer></main></section>
+
+    <section class="view report-screen" data-view="auditor-reporte"><div class="report-head"><a href="#auditor-proyectos" data-route="auditor-proyectos">← Mis proyectos</a><span class="status-pill warning">Requiere atención</span><h1>Diagnóstico de UPChiapas Móvil</h1><p>Aplicación móvil · Auditoría del 31 de octubre de 2026</p><div class="score-hero"><strong>68</strong><span>/100<br>cumplimiento</span></div><button class="button secondary">Descargar reporte PDF</button></div><div class="findings"><h2>3 acciones prioritarias</h2><article><span class="severity high">Alta</span><div><h3>Publicar el aviso de privacidad antes del registro</h3><p>El usuario entrega nombre y correo sin conocer previamente las finalidades.</p><small>LFPDPPP · Arts. 15 y 16</small></div><button>Ver recomendación</button></article><article><span class="severity medium">Media</span><div><h3>Incorporar revocación del consentimiento</h3><p>Agrega una opción accesible desde la configuración de la cuenta.</p><small>LFPDPPP · Art. 8</small></div><button>Ver recomendación</button></article></div></section>
+
+    <section class="view profile-screen" data-view="perfil"><div class="profile-banner"><div class="profile-avatar">LN</div><div><h1>Luis Alberto Náfate</h1><p>Estudiante de Ingeniería de Software</p></div><button class="button secondary">Editar perfil</button></div><div class="profile-grid"><section><h2>Tu progreso</h2><div class="profile-numbers"><div><strong>128</strong><span>Estrellas</span></div><div><strong>2</strong><span>Cursos activos</span></div><div><strong>1</strong><span>Certificado</span></div></div><h2>Insignias</h2><div class="badges"><span>Privacidad inicial</span><span>Sin errores</span><span>Auditor responsable</span></div></section><aside><h2>Certificados</h2><article><span>LC</span><div><b>Protección de datos</b><small>Obtenido el 28 oct 2026</small></div><a href="#certificado" data-route="certificado">Ver</a></article><h2>Actividad reciente</h2><p>Completaste el nivel “Datos personales”.</p></aside></div></section>
+
+    <section class="view certificate-screen" data-view="certificado"><div class="certificate"><header><span class="brand-mark">&lt;/&gt;</span><b>LegalCode</b></header><span>Constancia de maestría</span><h1>Protección de datos personales</h1><p>Se otorga a</p><h2>Luis Alberto Náfate Hernández</h2><p>por completar satisfactoriamente la ruta y acreditar la evaluación final basada en la LFPDPPP.</p><div class="certificate-meta"><div><small>Fecha</small><b>28 de octubre de 2026</b></div><div><small>Folio verificable</small><b>LC-LFPDPPP-243728</b></div><div><small>Resultado</small><b>18 / 20</b></div></div><footer><span>LegalCode · Ética y ley en el idioma del código</span><span class="seal">LC</span></footer></div><div class="certificate-actions"><a href="#perfil" data-route="perfil">← Volver al perfil</a><button class="button primary">Descargar PDF</button></div></section>
+
+    <section class="view admin-screen" data-view="admin"><aside class="admin-nav"><div class="brand"><span class="brand-mark">&lt;/&gt;</span><span>LegalCode</span></div><a class="active">Resumen</a><a href="#admin-editor" data-route="admin-editor">Cursos y niveles</a><a>Banco de reactivos</a><a>Auditor normativo</a><a>Usuarios</a><a href="#inicio" data-route="inicio">Vista estudiante</a></aside><main><div class="admin-title"><div><span class="intro-label"><i></i> Panel administrativo</span><h1>Buen día, Luis</h1><p>Esto está ocurriendo en LegalCode.</p></div><a class="button primary" href="#admin-editor" data-route="admin-editor">Crear reactivo →</a></div><div class="admin-metrics"><article><span>Estudiantes activos</span><strong>48</strong><small>Últimos 30 días</small></article><article><span>Niveles publicados</span><strong>14</strong><small>3 cursos activos</small></article><article><span>Intentos completados</span><strong>326</strong><small>82% aprobados</small></article></div><section class="admin-table"><h2>Contenido reciente</h2><table><thead><tr><th>Contenido</th><th>Curso</th><th>Estado</th><th>Actualizado</th></tr></thead><tbody><tr><td>Aviso de privacidad</td><td>LFPDPPP</td><td><span class="status-pill good">Publicado</span></td><td>Hoy, 10:42</td></tr><tr><td>Consentimiento válido</td><td>LFPDPPP</td><td><span class="status-pill warning">Borrador</span></td><td>Ayer</td></tr><tr><td>Licencias permisivas</td><td>LFDA</td><td><span class="status-pill good">Publicado</span></td><td>28 oct</td></tr></tbody></table></section></main></section>
+
+    <section class="view editor-screen" data-view="admin-editor"><header><a href="#admin" data-route="admin">← Panel</a><div><b>Nuevo reactivo</b><span>Borrador guardado</span></div><button class="button secondary">Vista previa</button><button class="button primary">Publicar</button></header><main><div class="editor-form"><span class="course-tag">Contenido del ejercicio</span><h1>Crea un nuevo reto</h1><label>Curso<select><option>Protección de datos personales</option></select></label><label>Nivel<select><option>Nivel 2 · Aviso de privacidad</option></select></label><label>Tipo de juego<div class="type-options"><button class="active">Verdadero / falso</button><button>Opción múltiple</button><button>Completar</button><button>Emparejar</button></div></label><label>Enunciado<textarea>Un aviso de privacidad puede mostrarse después de recopilar los datos personales.</textarea></label><label>Respuesta correcta<div class="inline-options"><button>Verdadero</button><button class="active">Falso</button></div></label><label>Retroalimentación<textarea>El aviso debe ponerse a disposición antes del tratamiento de los datos.</textarea></label><label>Fundamento legal<input value="LFPDPPP, artículos 15 y 16"></label></div><aside class="live-preview"><span>Vista del estudiante</span><div class="preview-device"><small>Reto 1 de 10</small><h2>Un aviso de privacidad puede mostrarse después de recopilar los datos personales.</h2><button>Verdadero</button><button>Falso</button></div></aside></main></section>
+  </main>
+
+  <dialog id="lesson-dialog" class="lesson-dialog">
+    <form method="dialog"><button class="dialog-close" aria-label="Cerrar">×</button></form>
+    <div class="lesson-progress"><i></i></div>
+    <span class="course-tag">RETO 1 DE 10 · VERDADERO O FALSO</span>
+    <h2>Un correo electrónico puede ser un dato personal.</h2>
+    <p>Piensa si permite identificar, directa o indirectamente, a una persona.</p>
+    <div class="answer-grid"><button data-answer="true">Verdadero</button><button data-answer="false">Falso</button></div>
+    <div class="feedback" aria-live="polite"></div>
+  </dialog>
+  <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+  <script src="app.js?v=19"></script>
+</body>
+</html>
+
