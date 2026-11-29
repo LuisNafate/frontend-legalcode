@@ -79,7 +79,10 @@ export interface RegistrationFormValues {
   fullName: string
   email: string
   password: string
-  grantedPurposes: Record<string, boolean>
+  /** Casilla única que cubre todas las finalidades REQUIRED devueltas por la API. */
+  primaryPurposesAccepted: boolean
+  /** Decisiones independientes sobre finalidades OPTIONAL, por purpose_uuid. */
+  optionalPurposes: Record<string, boolean>
 }
 
 export function buildRegistrationRequest(
@@ -94,7 +97,10 @@ export function buildRegistrationRequest(
     terms_document_uuid: options.terms.document_uuid,
     purposes: options.purposes.map((purpose) => ({
       purpose_uuid: purpose.purpose_uuid,
-      granted: values.grantedPurposes[purpose.purpose_uuid] === true,
+      granted:
+        purpose.type === 'REQUIRED'
+          ? values.primaryPurposesAccepted
+          : values.optionalPurposes[purpose.purpose_uuid] === true,
     })),
   }
 }

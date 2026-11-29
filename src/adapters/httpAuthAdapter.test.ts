@@ -32,7 +32,8 @@ const request = buildRegistrationRequest(options, {
   fullName: '  Persona Ficticia ',
   email: ' persona@example.test ',
   password: 'contrasena-ficticia-larga',
-  grantedPurposes: { 'p-required': true },
+  primaryPurposesAccepted: true,
+  optionalPurposes: {},
 })
 
 interface Call { url: string; init?: RequestInit }

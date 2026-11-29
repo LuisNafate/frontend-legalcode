@@ -8,6 +8,11 @@ import {
   type RegistrationCreated,
   type RegistrationOptions,
 } from '../domain/registration'
+import {
+  AGE_DECLARATION_TEXT,
+  PRIMARY_PURPOSES_CONSENT_TEXT,
+  SIMPLIFIED_PRIVACY_NOTICE,
+} from '../domain/privacyNoticeText'
 import { AuthShell } from '../components/AuthShell'
 
 interface RegisterPageProps {
@@ -21,18 +26,19 @@ interface FormState {
   password: string
   ageOfMajorityDeclared: boolean
   termsAccepted: boolean
-  privacyNoticeAcknowledged: boolean
-  grantedPurposes: Record<string, boolean>
+  primaryPurposesAccepted: boolean
+  optionalPurposes: Record<string, boolean>
 }
 
+// Principio de neutralidad (Aviso, p. 5): todas las casillas inician desmarcadas.
 const initialForm: FormState = {
   fullName: '',
   email: '',
   password: '',
   ageOfMajorityDeclared: false,
   termsAccepted: false,
-  privacyNoticeAcknowledged: false,
-  grantedPurposes: {},
+  primaryPurposesAccepted: false,
+  optionalPurposes: {},
 }
 
 type OptionsState =
@@ -49,7 +55,7 @@ export function RegisterPage({ client, onRegistered }: RegisterPageProps) {
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState<string[]>([])
   const [submitting, setSubmitting] = useState(false)
-  const [legalInfo, setLegalInfo] = useState<'terms' | 'privacy' | null>(null)
+  const [showTermsInfo, setShowTermsInfo] = useState(false)
 
   const loadOptions = useCallback(
     async (signal?: AbortSignal) => {
@@ -77,10 +83,10 @@ export function RegisterPage({ client, onRegistered }: RegisterPageProps) {
     return () => controller.abort()
   }, [loadOptions])
 
-  const togglePurpose = (purposeUuid: string, checked: boolean) => {
+  const toggleOptionalPurpose = (purposeUuid: string, checked: boolean) => {
     setForm((current) => ({
       ...current,
-      grantedPurposes: { ...current.grantedPurposes, [purposeUuid]: checked },
+      optionalPurposes: { ...current.optionalPurposes, [purposeUuid]: checked },
     }))
   }
 
@@ -93,13 +99,9 @@ export function RegisterPage({ client, onRegistered }: RegisterPageProps) {
 
     if (!form.ageOfMajorityDeclared) return setError('Debes declarar que eres mayor de edad.')
     if (!form.termsAccepted) return setError('Debes aceptar los Términos vigentes.')
-    if (!form.privacyNoticeAcknowledged) {
-      return setError('Debes confirmar que leíste el Aviso de privacidad.')
+    if (!form.primaryPurposesAccepted) {
+      return setError('Debes consentir el tratamiento para las finalidades primarias necesarias.')
     }
-    const missingRequired = options.purposes.some(
-      (purpose) => purpose.type === 'REQUIRED' && form.grantedPurposes[purpose.purpose_uuid] !== true,
-    )
-    if (missingRequired) return setError('Debes aceptar las finalidades necesarias para usar la plataforma.')
 
     setSubmitting(true)
     try {
@@ -112,8 +114,8 @@ export function RegisterPage({ client, onRegistered }: RegisterPageProps) {
           setForm((current) => ({
             ...current,
             termsAccepted: false,
-            privacyNoticeAcknowledged: false,
-            grantedPurposes: {},
+            primaryPurposesAccepted: false,
+            optionalPurposes: {},
           }))
           void loadOptions()
         }
@@ -126,7 +128,7 @@ export function RegisterPage({ client, onRegistered }: RegisterPageProps) {
   const options = optionsState.status === 'ready' ? optionsState.options : null
   const requiredPurposes = options?.purposes.filter((purpose) => purpose.type === 'REQUIRED') ?? []
   const optionalPurposes = options?.purposes.filter((purpose) => purpose.type === 'OPTIONAL') ?? []
-  const shownDocument = legalInfo === 'terms' ? options?.terms : legalInfo === 'privacy' ? options?.privacy_notice : null
+  const shownDocument = showTermsInfo ? options?.terms : null
 
   return (
     <AuthShell
@@ -197,7 +199,7 @@ export function RegisterPage({ client, onRegistered }: RegisterPageProps) {
                   checked={form.ageOfMajorityDeclared}
                   onChange={(event) => setForm({ ...form, ageOfMajorityDeclared: event.target.checked })}
                 />
-                <span>Declaro que soy mayor de 18 años.</span>
+                <span>{AGE_DECLARATION_TEXT}</span>
               </label>
               <label className="check-row">
                 <input
@@ -205,34 +207,49 @@ export function RegisterPage({ client, onRegistered }: RegisterPageProps) {
                   checked={form.termsAccepted}
                   onChange={(event) => setForm({ ...form, termsAccepted: event.target.checked })}
                 />
-                <span>Acepto los <button className="inline-link" type="button" onClick={(event) => { event.preventDefault(); setLegalInfo('terms') }}>Términos de uso</button> vigentes.</span>
-              </label>
-              <label className="check-row">
-                <input
-                  type="checkbox"
-                  checked={form.privacyNoticeAcknowledged}
-                  onChange={(event) => setForm({ ...form, privacyNoticeAcknowledged: event.target.checked })}
-                />
-                <span>Confirmo que leí el <button className="inline-link" type="button" onClick={(event) => { event.preventDefault(); setLegalInfo('privacy') }}>Aviso de privacidad</button>.</span>
+                <span>Acepto los <button className="inline-link" type="button" onClick={(event) => { event.preventDefault(); setShowTermsInfo(true) }}>Términos de uso</button> vigentes.</span>
               </label>
             </fieldset>
 
-            {requiredPurposes.length > 0 ? (
-              <fieldset>
-                <legend>Finalidades necesarias</legend>
-                <p className="fieldset-note">Sin estas finalidades no podemos crear ni operar tu cuenta.</p>
-                {requiredPurposes.map((purpose) => (
-                  <label className="check-row" key={purpose.purpose_uuid}>
-                    <input
-                      type="checkbox"
-                      checked={form.grantedPurposes[purpose.purpose_uuid] === true}
-                      onChange={(event) => togglePurpose(purpose.purpose_uuid, event.target.checked)}
-                    />
-                    <span>{purpose.description}</span>
-                  </label>
-                ))}
-              </fieldset>
-            ) : null}
+            <aside className="legal-summary" aria-labelledby="simplified-notice-title">
+              <div>
+                <strong id="simplified-notice-title">{SIMPLIFIED_PRIVACY_NOTICE.title}</strong>
+              </div>
+              <p>{SIMPLIFIED_PRIVACY_NOTICE.body}</p>
+              <p>
+                {SIMPLIFIED_PRIVACY_NOTICE.integralNoticeLead}{' '}
+                <a href={options.privacy_notice.url} target="_blank" rel="noopener noreferrer">
+                  {options.privacy_notice.url}
+                </a>{' '}
+                {SIMPLIFIED_PRIVACY_NOTICE.contactLead}{' '}
+                <a href={`mailto:${SIMPLIFIED_PRIVACY_NOTICE.contactEmail}`}>
+                  {SIMPLIFIED_PRIVACY_NOTICE.contactEmail}
+                </a>.
+              </p>
+            </aside>
+
+            <fieldset>
+              <legend>Finalidades primarias</legend>
+              <label className="check-row">
+                <input
+                  type="checkbox"
+                  aria-describedby="primary-purposes-list"
+                  checked={form.primaryPurposesAccepted}
+                  onChange={(event) => setForm({ ...form, primaryPurposesAccepted: event.target.checked })}
+                />
+                <span>{PRIMARY_PURPOSES_CONSENT_TEXT}</span>
+              </label>
+              {requiredPurposes.length > 0 ? (
+                <div className="fieldset-note" id="primary-purposes-list">
+                  Esta casilla cubre:
+                  <ul>
+                    {requiredPurposes.map((purpose) => (
+                      <li key={purpose.purpose_uuid}>{purpose.description}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </fieldset>
 
             {optionalPurposes.length > 0 ? (
               <fieldset className="optional-consent">
@@ -241,10 +258,10 @@ export function RegisterPage({ client, onRegistered }: RegisterPageProps) {
                   <label className="check-row" key={purpose.purpose_uuid}>
                     <input
                       type="checkbox"
-                      checked={form.grantedPurposes[purpose.purpose_uuid] === true}
-                      onChange={(event) => togglePurpose(purpose.purpose_uuid, event.target.checked)}
+                      checked={form.optionalPurposes[purpose.purpose_uuid] === true}
+                      onChange={(event) => toggleOptionalPurpose(purpose.purpose_uuid, event.target.checked)}
                     />
-                    <span>{purpose.description} Puedo retirarlo después.</span>
+                    <span>{purpose.description}</span>
                   </label>
                 ))}
               </fieldset>
@@ -255,8 +272,8 @@ export function RegisterPage({ client, onRegistered }: RegisterPageProps) {
         {shownDocument ? (
           <aside className="legal-summary" aria-live="polite">
             <div>
-              <strong>{legalInfo === 'terms' ? 'Términos de uso' : 'Aviso de privacidad'}</strong>
-              <button type="button" onClick={() => setLegalInfo(null)} aria-label="Cerrar información legal">Cerrar</button>
+              <strong>Términos de uso</strong>
+              <button type="button" onClick={() => setShowTermsInfo(false)} aria-label="Cerrar información legal">Cerrar</button>
             </div>
             <p>
               Versión {shownDocument.version}, vigente desde el {formatDate(shownDocument.effective_from)}.{' '}
