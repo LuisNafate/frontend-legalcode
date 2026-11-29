@@ -44,7 +44,7 @@ export function ResultPage({ session, adapter, coursePublicId, nodePublicId, onL
             <div><span>Mejor marca</span><strong>{result.bestStars ?? '—'}</strong></div>
           </div>
           <div className="result-actions">
-            <a className="primary-action button-link" href={showCertificate ? `#/curso/${coursePublicId}/constancia` : `#/curso/${coursePublicId}`}>{showCertificate ? 'Ver constancia' : 'Continuar la ruta'}</a>
+            <a className="primary-action button-link" href={showCertificate ? `#/curso/${coursePublicId}/constancia/${result.courseVersionPublicId}` : `#/curso/${coursePublicId}`}>{showCertificate ? 'Ver constancia' : 'Continuar la ruta'}</a>
             <a className="secondary-action button-link" href={`#/curso/${coursePublicId}/nivel/${nodePublicId}`}>Intentar de nuevo</a>
           </div>
         </section>

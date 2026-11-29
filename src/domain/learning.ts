@@ -112,7 +112,8 @@ export interface CertificateView {
   courseVersionPublicId: string
   courseVersionNumber: number
   issuedAt: string
-  verificationHashPreview: string
+  verificationHashPreview?: string
+  downloadUrl?: string
 }
 
 export interface StartAttemptInput {
@@ -139,7 +140,7 @@ export interface LearningAdapter {
   startAttempt(input: StartAttemptInput, options: IdempotentRequestOptions): Promise<AttemptSnapshot>
   submitAnswer(input: SubmitAnswerInput, options: IdempotentRequestOptions): Promise<AnswerEvaluation>
   getLatestResult(coursePublicId: string, nodePublicId: string): Promise<AttemptResult | null>
-  getCertificate(coursePublicId: string, holderName: string): Promise<CertificateView | null>
+  getCertificate(coursePublicId: string, holderName: string, versionId?: string): Promise<CertificateView | null>
 }
 
 export function starsForErrors(errors: number): 0 | 3 | 4 | 5 {

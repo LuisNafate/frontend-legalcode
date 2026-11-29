@@ -23,7 +23,8 @@ pnpm dev
 
 En este modo, el registro y la sesión usan PostgreSQL. Vite reenvía `/api`
 al backend. El catálogo, la ruta, el glosario, los ejercicios y la maestría
-consumen publicaciones vigentes. Las constancias siguen en el modo de demostración.
+consumen publicaciones vigentes. Al aprobar maestría, la pantalla de constancia
+solicita el PDF de la versión acreditada y ofrece descargarlo.
 
 ## Verificación
 

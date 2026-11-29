@@ -1,9 +1,6 @@
-import { LearningError, type AnswerEvaluation, type AttemptResult, type AttemptSnapshot, type CourseDetail, type CourseSummary, type GlossaryEntry, type LearningAdapter } from '../domain/learning'
+import { LearningError, type AnswerEvaluation, type AttemptResult, type AttemptSnapshot, type CertificateView, type CourseDetail, type CourseSummary, type GlossaryEntry, type LearningAdapter } from '../domain/learning'
 
 export function createHttpLearningAdapter(fetchImpl: typeof fetch = fetch): LearningAdapter {
-  const unavailable = async (): Promise<never> => {
-    throw new LearningError('UNAVAILABLE', 'Esta actividad aún no está disponible en el piloto conectado.')
-  }
   async function get<T>(url: string): Promise<T> {
     const response = await fetchImpl(url, { credentials: 'same-origin', cache: 'no-store' })
     if (!response.ok) throw new LearningError('UNAVAILABLE', 'No pudimos consultar el curso.')
@@ -23,6 +20,7 @@ export function createHttpLearningAdapter(fetchImpl: typeof fetch = fetch): Lear
       throw new LearningError('UNAVAILABLE', typeof error?.detail === 'string'
         ? error.detail : 'No pudimos guardar el intento.', response.status >= 500)
     }
+    if (response.status === 204) return null as T
     return response.json() as Promise<T>
   }
   return {
@@ -35,6 +33,9 @@ export function createHttpLearningAdapter(fetchImpl: typeof fetch = fetch): Lear
       post<AnswerEvaluation>(`/api/v1/learning/attempts/${encodeURIComponent(attemptPublicId)}/answers/`, input, idempotencyKey),
     getLatestResult: (courseId, nodeId) =>
       get<AttemptResult | null>(`/api/v1/courses/${encodeURIComponent(courseId)}/nodes/${encodeURIComponent(nodeId)}/result/`),
-    getCertificate: unavailable,
+    async getCertificate(courseId, _holderName, versionId) {
+      const version = versionId ?? (await get<CourseDetail>(`/api/v1/courses/${encodeURIComponent(courseId)}/`)).activeVersion.publicId
+      return post<CertificateView | null>(`/api/v1/course-versions/${encodeURIComponent(version)}/certificate/`, {}, version)
+    },
   }
 }

@@ -69,9 +69,9 @@ export default function App() {
       const coursePublicId = segments[1]
       if (segments[2] === 'glosario') return <GlossaryPage session={session} adapter={learningAdapter} coursePublicId={coursePublicId} onLogout={logout} />
       if (segments[2] === 'nivel' && segments[3]) return <ExercisePage key={`${coursePublicId}/${segments[3]}`} adapter={learningAdapter} coursePublicId={coursePublicId} nodePublicId={segments[3]} />
-      if (segments[2] === 'resultado' && segments[3]) return <ResultPage key={`${coursePublicId}/${segments[3]}`} session={session} adapter={learningAdapter} coursePublicId={coursePublicId} nodePublicId={segments[3]} onLogout={logout} certificates={!useHttpIdentity} />
-      if (segments[2] === 'constancia') return <CertificatePage session={session} adapter={learningAdapter} coursePublicId={coursePublicId} />
-      return <CoursePathPage session={session} adapter={learningAdapter} coursePublicId={coursePublicId} onLogout={logout} certificates={!useHttpIdentity} />
+      if (segments[2] === 'resultado' && segments[3]) return <ResultPage key={`${coursePublicId}/${segments[3]}`} session={session} adapter={learningAdapter} coursePublicId={coursePublicId} nodePublicId={segments[3]} onLogout={logout} />
+      if (segments[2] === 'constancia') return <CertificatePage key={`${coursePublicId}/${segments[3] ?? ''}`} session={session} adapter={learningAdapter} coursePublicId={coursePublicId} versionId={segments[3]} />
+      return <CoursePathPage session={session} adapter={learningAdapter} coursePublicId={coursePublicId} onLogout={logout} />
     }
     return <HomePage session={session} adapter={learningAdapter} onLogout={logout} />
   }
