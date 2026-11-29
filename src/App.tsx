@@ -5,6 +5,7 @@ import { createMockAuthAdapter } from './adapters/mockAuthAdapter'
 import { createMockLearningAdapter } from './adapters/mockLearningAdapter'
 import type { AuthSession } from './domain/auth'
 import { AdminAccountsPage } from './pages/AdminAccountsPage'
+import { AdminContentPage } from './pages/AdminContentPage'
 import { CertificatePage } from './pages/CertificatePage'
 import { AuditPage } from './pages/AuditPage'
 import { CourseCatalogPage } from './pages/CourseCatalogPage'
@@ -14,13 +15,32 @@ import { GlossaryPage } from './pages/GlossaryPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { PrivacyPage } from './pages/PrivacyPage'
+import { ProfilePage } from './pages/ProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ResultPage } from './pages/ResultPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
 
 const useHttpIdentity = import.meta.env.VITE_LEGALCODE_IDENTITY === 'http'
-const authAdapter = useHttpIdentity ? createHttpAuthAdapter() : createMockAuthAdapter()
+const httpAuth = createHttpAuthAdapter()
+const authAdapter = useHttpIdentity ? httpAuth : createMockAuthAdapter()
 const learningAdapter = useHttpIdentity ? createHttpLearningAdapter() : createMockLearningAdapter()
+
+function GoogleRegistration({ onAuthenticated }: { onAuthenticated: (session: AuthSession) => void }) {
+  const [profile, setProfile] = useState<{ email: string; fullName: string } | null>(null)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    let active = true
+    httpAuth.getGoogleRegistration()
+      .then((result) => { if (active) setProfile(result) })
+      .catch(() => { if (active) setFailed(true) })
+    return () => { active = false }
+  }, [])
+  if (failed) return <p className="boot-state" role="alert">El acceso de Google venció. <a href="#/acceso">Volver a acceso</a></p>
+  if (!profile) return <p className="boot-state" role="status">Comprobando cuenta de Google…</p>
+  return <RegisterPage adapter={httpAuth} google={{
+    ...profile, register: async (input, key) => onAuthenticated(await httpAuth.registerGoogle(input, key)),
+  }} />
+}
 
 function routeFromHash() {
   return window.location.hash.replace('#/', '') || 'registro'
@@ -66,11 +86,15 @@ export default function App() {
   if (sessionError) return <div className="boot-state" role="alert">{sessionError}</div>
   const segments = route.split('/').filter(Boolean)
   if (session) {
+    if (useHttpIdentity && route === 'contenido' && session.user.role === 'ADMIN') {
+      return <AdminContentPage session={session} onLogout={logout} />
+    }
     if (useHttpIdentity && route === 'administracion' && session.user.role === 'ADMIN') {
       return <AdminAccountsPage session={session} onLogout={logout} />
     }
     if (useHttpIdentity && route === 'auditor') return <AuditPage session={session} onLogout={logout} />
     if (useHttpIdentity && route === 'privacidad') return <PrivacyPage session={session} onLogout={logout} />
+    if (useHttpIdentity && route === 'perfil') return <ProfilePage session={session} onLogout={logout} />
     if (route === 'inicio') return <HomePage session={session} adapter={learningAdapter} onLogout={logout} />
     if (route === 'cursos') return <CourseCatalogPage session={session} adapter={learningAdapter} onLogout={logout} simulated={!useHttpIdentity} />
     if (segments[0] === 'curso' && segments[1]) {
@@ -83,7 +107,16 @@ export default function App() {
     }
     return <HomePage session={session} adapter={learningAdapter} onLogout={logout} />
   }
-  if (route === 'acceso') return <LoginPage adapter={authAdapter} onAuthenticated={authenticated} />
+  if (useHttpIdentity && identityPath === 'registro-google') return <GoogleRegistration onAuthenticated={authenticated} />
+  if (identityPath === 'acceso') {
+    const reason = new URLSearchParams(search).get('google')
+    const googleError = {
+      unavailable: 'El acceso con Google aún no está configurado.',
+      error: 'No pudimos verificar el acceso con Google.',
+      contact: 'Usa Gmail o Google Workspace para continuar con Google, o crea una cuenta con correo y contraseña.',
+    }[reason ?? '']
+    return <LoginPage adapter={authAdapter} onAuthenticated={authenticated} googleError={googleError} />
+  }
   if (route === 'registro') return <RegisterPage adapter={authAdapter} />
   return <LoginPage adapter={authAdapter} onAuthenticated={authenticated} />
 }

@@ -28,6 +28,13 @@ solicita el PDF de la versión acreditada y ofrece descargarlo.
 El auditor conserva dictámenes por proyecto. Privacidad permite registrar
 solicitudes y consultar su estado y vencimiento.
 El panel de administración permite consultar cuentas y desactivar cuentas activas de usuarios.
+También permite preparar reactivos con vista previa e importar un lote CSV o
+JSON para publicar una versión del curso. Las solicitudes de privacidad se
+atienden desde la cola administrativa de Privacidad.
+
+En modo HTTP, el perfil muestra niveles, estrellas, maestrías y logros.
+Lex ofrece recorridos guiados en inicio, actividades, glosario y auditor.
+El botón de Google usa el flujo de identidad de Django.
 
 ## Verificación
 

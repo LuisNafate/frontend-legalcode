@@ -319,6 +319,12 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .lex-note div { padding: 20px 20px 24px 0; }
 .lex-note strong { font: 800 18px/1.2 "Bricolage Grotesque", sans-serif; }
 .lex-note p { margin: 8px 0 0; color: var(--muted); line-height: 1.45; }
+.lex-guide { margin-block: 12px; }
+.lex-guide summary { color: var(--green-700); cursor: pointer; font-weight: 700; }
+.lex-guide[open] summary { margin-bottom: 10px; }
+.lex-guide .lex-note[data-expression="GREETING"],
+.lex-guide .lex-note[data-expression="COMPLIANT"] { background: #e9f8ef; }
+.lex-guide .lex-note[data-expression="WARNING"] { background: #fff0eb; }
 
 .course-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .course-card { overflow: hidden; border: 1px solid #dfe8e2; border-radius: 18px; background: white; }

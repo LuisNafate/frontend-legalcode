@@ -4,7 +4,7 @@ import { Brand } from './Brand'
 
 interface LearningShellProps {
   session: AuthSession
-  active: 'inicio' | 'cursos' | 'auditor' | 'privacidad' | 'administracion'
+  active: 'inicio' | 'cursos' | 'auditor' | 'privacidad' | 'administracion' | 'perfil'
   onLogout: () => Promise<void>
   children: ReactNode
 }
@@ -25,8 +25,11 @@ export function LearningShell({ session, active, onLogout, children }: LearningS
         </nav>
         <div className="account-actions">
           {auditor && session.user.role === 'ADMIN' && <a className="text-action" href="#/administracion">Administración</a>}
+          {auditor && session.user.role === 'ADMIN' && <a className="text-action" href="#/contenido">Contenido</a>}
           {auditor && <a className="text-action" href="#/privacidad">Privacidad</a>}
-          <span className="account-avatar" aria-label={`Cuenta de ${session.user.fullName}`}>{initials}</span>
+          {auditor
+            ? <a className="account-avatar" href="#/perfil" aria-label={`Perfil de ${session.user.fullName}`}>{initials}</a>
+            : <span className="account-avatar" aria-label={`Cuenta de ${session.user.fullName}`}>{initials}</span>}
           <button className="text-action" type="button" onClick={onLogout}>Salir</button>
         </div>
       </header>

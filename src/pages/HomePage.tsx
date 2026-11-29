@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { AuthSession } from '../domain/auth'
 import type { CourseSummary, LearningAdapter } from '../domain/learning'
 import { ErrorBlock, LearningShell, LoadingBlock } from '../components/LearningShell'
+import { LexGuide } from '../components/LexGuide'
 
 interface HomePageProps {
   session: AuthSession
@@ -31,6 +32,7 @@ export function HomePage({ session, adapter, onLogout }: HomePageProps) {
         <div className="home-greeting">
           <h1>{firstName}, tu siguiente decisión legal ya está lista.</h1>
           <p>Continúa una ruta corta, revisa el fundamento y conserva tu mejor resultado.</p>
+          <LexGuide context="GLOBAL" coursePublicId={current?.publicId} />
         </div>
         {error ? <ErrorBlock message={error} onRetry={() => { setError(''); setReload((value) => value + 1) }} /> : null}
         {!courses && !error && <LoadingBlock label="Preparando tu ruta" />}

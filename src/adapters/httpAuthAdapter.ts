@@ -149,7 +149,7 @@ export function createHttpRegistrationAdapter({
 
 const identityUrl = '/api/v1/identity'
 
-export function createHttpAuthAdapter(fetchImpl: typeof fetch = fetch): AuthAdapter {
+export function createHttpAuthAdapter(fetchImpl: typeof fetch = fetch) {
   const sessionUrl = `${identityUrl}/session/`
   const registration = createHttpRegistrationAdapter({
     registrationConfigUrl: `${identityUrl}/registration-options/`,
@@ -187,7 +187,27 @@ export function createHttpAuthAdapter(fetchImpl: typeof fetch = fetch): AuthAdap
   return {
     ...registration,
     getSession,
-    async login(input) {
+    async getGoogleRegistration(): Promise<{ email: string; fullName: string }> {
+      const response = await fetchImpl(`${identityUrl}/google/registration/`, { cache: 'no-store' })
+      if (!response.ok) {
+        throw new AuthError('REGISTRATION_UNAVAILABLE', 'El acceso de Google venció. Vuelve a iniciarlo.')
+      }
+      return response.json()
+    },
+    async registerGoogle(input: RegistrationInput, idempotencyKey: string) {
+      const { full_name, declares_legal_age, terms_document_uuid, purposes } = encodeRegistrationPayload(input)
+      const response = await fetchImpl(`${identityUrl}/google/registration/`, {
+        method: 'POST',
+        headers: { ...await csrfHeader(), 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+        body: JSON.stringify({ full_name, declares_legal_age, terms_document_uuid, purposes }),
+      })
+      if (!response.ok) {
+        const { detail } = await readError(response, 'No pudimos crear tu cuenta de Google.')
+        throw new AuthError('REGISTRATION_UNAVAILABLE', detail, canRetry(response.status))
+      }
+      return readSession(response)
+    },
+    async login(input: Parameters<AuthAdapter['login']>[0]) {
       const response = await fetchImpl(sessionUrl, {
         method: 'POST',
         credentials: 'same-origin',

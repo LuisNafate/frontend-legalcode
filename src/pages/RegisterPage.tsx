@@ -11,6 +11,7 @@ import { AuthShell } from '../components/AuthShell'
 
 interface RegisterPageProps {
   adapter: RegistrationAdapter
+  google?: { email: string; fullName: string; register: (input: RegistrationInput, key: string) => Promise<void> }
 }
 
 const initialForm: RegistrationInput = {
@@ -29,8 +30,10 @@ interface VisibleError {
   retryable: boolean
 }
 
-export function RegisterPage({ adapter }: RegisterPageProps) {
-  const [form, setForm] = useState<RegistrationInput>(initialForm)
+export function RegisterPage({ adapter, google }: RegisterPageProps) {
+  const [form, setForm] = useState<RegistrationInput>(() => ({
+    ...initialForm, email: google?.email ?? '', fullName: google?.fullName ?? '',
+  }))
   const [config, setConfig] = useState<RegistrationConfig | null>(null)
   const [configError, setConfigError] = useState('')
   const [configAttempt, setConfigAttempt] = useState(0)
@@ -71,6 +74,10 @@ export function RegisterPage({ adapter }: RegisterPageProps) {
     setSubmitting(true)
     try {
       const idempotencyKey = attemptTracker.current.keyFor(form)
+      if (google) {
+        await google.register(form, idempotencyKey)
+        return
+      }
       await adapter.register(form, { idempotencyKey })
       setSubmittedEmail(form.email.trim().toLowerCase())
     } catch (reason) {
@@ -145,11 +152,12 @@ export function RegisterPage({ adapter }: RegisterPageProps) {
             name="email"
             type="email"
             required
+            readOnly={Boolean(google)}
             value={form.email}
             onChange={(event) => setForm({ ...form, email: event.target.value })}
           />
         </label>
-        <label>
+        {!google && <label>
           Contraseña
           <input
             aria-describedby="password-help"
@@ -163,7 +171,7 @@ export function RegisterPage({ adapter }: RegisterPageProps) {
             onChange={(event) => setForm({ ...form, password: event.target.value })}
           />
           <span className="field-help" id="password-help">Usa al menos 12 caracteres.</span>
-        </label>
+        </label>}
 
         <fieldset>
           <legend>Confirmaciones necesarias</legend>

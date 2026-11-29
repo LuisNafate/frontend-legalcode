@@ -5,9 +5,10 @@ import { AuthShell } from '../components/AuthShell'
 interface LoginPageProps {
   adapter: AuthAdapter
   onAuthenticated: (session: AuthSession) => void
+  googleError?: string
 }
 
-export function LoginPage({ adapter, onAuthenticated }: LoginPageProps) {
+export function LoginPage({ adapter, onAuthenticated, googleError }: LoginPageProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -41,14 +42,12 @@ export function LoginPage({ adapter, onAuthenticated }: LoginPageProps) {
           <input autoComplete="current-password" name="password" type="password" required value={password} onChange={(event) => setPassword(event.target.value)} />
         </label>
         <button className="forgot-link" disabled title="Se habilitará con el servicio de correo del backend" type="button">¿Olvidaste tu contraseña?</button>
-        {error ? <div className="form-error" role="alert">{error}</div> : null}
+        {(error || googleError) && <div className="form-error" role="alert">{error || googleError}</div>}
         <button className="primary-action" disabled={submitting} type="submit">
           {submitting ? 'Verificando…' : 'Iniciar sesión'}
         </button>
-        <button className="google-action" disabled title="Se habilitará cuando exista el contrato OAuth del backend" type="button">
-          Continuar con Google
-          <span>Próximamente</span>
-        </button>
+        {import.meta.env.VITE_LEGALCODE_IDENTITY === 'http' &&
+          <a className="google-action" href="/api/v1/identity/google/">Continuar con Google</a>}
         <p className="auth-switch">¿Aún no tienes cuenta? <a href="#/registro">Regístrate</a></p>
       </form>
     </AuthShell>

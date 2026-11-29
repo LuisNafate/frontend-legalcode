@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { LearningAdapter, AttemptSnapshot, AnswerEvaluation } from '../domain/learning'
 import { ErrorBlock, LoadingBlock } from '../components/LearningShell'
 import { Brand } from '../components/Brand'
+import { LexGuide } from '../components/LexGuide'
 
 interface ExercisePageProps {
   adapter: LearningAdapter
@@ -101,6 +102,7 @@ export function ExercisePage({ adapter, coursePublicId, nodePublicId }: Exercise
         <div className="question-meta"><span>{attempt.nodeKind === 'MASTERY' ? 'Examen final' : 'Nivel'}</span><span>Reactivo {attempt.questionNumber} de {attempt.totalQuestions}</span></div>
         <h1>{attempt.prompt.prompt}</h1>
         <p>{attempt.prompt.guidance}</p>
+        <LexGuide context={attempt.nodeKind === 'MASTERY' ? 'MASTERY' : 'LEVEL'} coursePublicId={coursePublicId} />
         {isText && (
           <label>Respuesta<input value={selected} maxLength={1000} disabled={submitted}
             onChange={(event) => setSelected(event.target.value)} /></label>

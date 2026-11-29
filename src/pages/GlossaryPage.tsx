@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { AuthSession } from '../domain/auth'
 import type { CourseDetail, GlossaryEntry, LearningAdapter } from '../domain/learning'
 import { ErrorBlock, LearningShell, LoadingBlock } from '../components/LearningShell'
+import { LexGuide } from '../components/LexGuide'
 
 interface GlossaryPageProps {
   session: AuthSession
@@ -16,6 +17,7 @@ export function GlossaryPage({ session, adapter, coursePublicId, onLogout }: Glo
   const [query, setQuery] = useState('')
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
+  const linkedEntry = window.location.hash.split('/')[4]
 
   useEffect(() => {
     let active = true
@@ -26,17 +28,19 @@ export function GlossaryPage({ session, adapter, coursePublicId, onLogout }: Glo
   }, [adapter, coursePublicId, reload])
 
   const filtered = useMemo(() => {
+    if (linkedEntry) return (entries ?? []).filter((entry) => entry.publicId === linkedEntry)
     const normalized = query.trim().toLocaleLowerCase('es-MX')
     if (!normalized) return entries ?? []
     return (entries ?? []).filter((entry) => `${entry.term} ${entry.definition}`.toLocaleLowerCase('es-MX').includes(normalized))
-  }, [entries, query])
+  }, [entries, linkedEntry, query])
 
   return (
     <LearningShell session={session} active="cursos" onLogout={onLogout}>
       <a className="back-link" href={`#/curso/${coursePublicId}`}>Volver a la ruta</a>
       <section className="glossary-page">
         <header className="page-title-row"><div><h1>Glosario</h1><p>{course ? `${course.legalCode} · versión ${course.activeVersion.versionNumber}` : 'Conceptos esenciales del curso'}</p></div></header>
-        <label className="glossary-search">Buscar un concepto<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ej. consentimiento" /></label>
+        {linkedEntry ? <a href={`#/curso/${coursePublicId}/glosario`}>Ver todos los conceptos</a> :
+          <label className="glossary-search">Buscar un concepto<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ej. consentimiento" /></label>}
         {error ? <ErrorBlock message={error} onRetry={() => { setError(''); setReload((value) => value + 1) }} /> : null}
         {!entries && !error && <LoadingBlock label="Consultando términos" />}
         {entries && (
@@ -45,9 +49,13 @@ export function GlossaryPage({ session, adapter, coursePublicId, onLogout }: Glo
               {filtered.map((entry) => (
                 <article key={entry.publicId}><h2>{entry.term}</h2><p>{entry.definition}</p><code>{entry.legalReference}</code></article>
               ))}
-              {filtered.length === 0 ? <p className="empty-message">No hay términos que coincidan con “{query}”.</p> : null}
+              {filtered.length === 0 && <p className="empty-message">{linkedEntry
+                ? 'Este concepto no está publicado en la versión vigente.'
+                : `No hay términos que coincidan con “${query}”.`}</p>}
             </div>
-            <aside className="lex-note lex-note--vertical"><img src="/brand/lex-transparent.png" alt="Lex presenta una recomendación" /><div><strong>Consejo de Lex</strong><p>No memorices solo la palabra: úsala para decidir qué debe hacer una interfaz.</p></div></aside>
+            {import.meta.env.VITE_LEGALCODE_IDENTITY === 'http'
+              ? <LexGuide context="GLOSSARY" coursePublicId={coursePublicId} />
+              : <aside className="lex-note lex-note--vertical"><img src="/brand/lex-transparent.png" alt="Lex presenta una recomendación" /><div><strong>Consejo de Lex</strong><p>No memorices solo la palabra: úsala para decidir qué debe hacer una interfaz.</p></div></aside>}
           </div>
         )}
       </section>

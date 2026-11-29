@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { AuthSession } from '../domain/auth'
 import { LearningShell } from '../components/LearningShell'
+import { LexGuide } from '../components/LexGuide'
 
 const kinds = { WEB: 'Web', MOBILE: 'Móvil', BACKEND: 'Backend', DATABASE: 'Base de datos' }
 const labels = { COMPLIANT: 'Conforme', WARNING: 'Advertencia', NON_COMPLIANT: 'Incumplimiento' }
+const readmeLabels: Record<string, string> = {
+  LICENSE_SECTION: 'Sección de licencia', PRIVACY_SECTION: 'Sección de privacidad',
+  SECURITY_SECTION: 'Sección de seguridad', HTTPS_LINK: 'Enlace HTTPS',
+}
 type Kind = keyof typeof kinds
 type Status = keyof typeof labels
 type Answers = Record<string, string>
@@ -21,6 +26,7 @@ type AuditRun = {
 type AuditResult = AuditRun & {
   findings: { status: Status; observation: string; recommendation: string; sources: { label: string; url: string }[] }[]
   downloadUrl: string
+  readmeSignals: string[]
 }
 
 async function api<T>(path: string, options?: RequestInit): Promise<T> {
@@ -37,6 +43,7 @@ export function AuditPage({ session, onLogout }: { session: AuthSession; onLogou
   const [kind, setKind] = useState<Kind>('WEB')
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
+  const [readme, setReadme] = useState('')
   const [projectId, setProjectId] = useState('')
   const [template, setTemplate] = useState<Template | null>(null)
   const [answers, setAnswers] = useState<Answers>({})
@@ -84,6 +91,7 @@ export function AuditPage({ session, onLogout }: { session: AuthSession; onLogou
       const fingerprint = JSON.stringify({
         ...(projectId ? { projectPublicId: projectId } : { projectName: name, description }),
         projectType: kind, templatePublicId: template.publicId, answers: confirmed,
+        ...(readme.trim() ? { readme } : {}),
       })
       if (receipt.current?.fingerprint !== fingerprint) {
         receipt.current = { fingerprint, key: crypto.randomUUID() }
@@ -94,6 +102,8 @@ export function AuditPage({ session, onLogout }: { session: AuthSession; onLogou
       })
       setResult(next)
       setTemplate(null)
+      setReadme('')
+      receipt.current = null
       setHistory((previous) => [next, ...previous.filter((run) => run.publicId !== next.publicId)])
     } catch (reason) {
       setError((reason as Error).message)
@@ -110,6 +120,7 @@ export function AuditPage({ session, onLogout }: { session: AuthSession; onLogou
   return (
     <LearningShell session={session} active="auditor" onLogout={onLogout}>
       <h1>Auditor normativo</h1>
+      <LexGuide context="AUDITOR" />
       {error && <p role="alert" className="form-error">{error}</p>}
       {template ? (
         <form className="auth-form" onSubmit={finish}>
@@ -144,6 +155,9 @@ export function AuditPage({ session, onLogout }: { session: AuthSession; onLogou
           <label>Tipología<select disabled={Boolean(projectId)} value={kind} onChange={(event) => setKind(event.target.value as Kind)}>
             {Object.entries(kinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select></label>
+          <label>README (opcional)
+            <textarea maxLength={20000} value={readme} onChange={(event) => setReadme(event.target.value)} />
+          </label>
           <button className="primary-action" disabled={busy}>Iniciar auditoría</button>
         </form>
       )}
@@ -151,6 +165,9 @@ export function AuditPage({ session, onLogout }: { session: AuthSession; onLogou
         <h2>{result.projectName} · {labels[result.status]}</h2>
         <p>{result.score}% de cumplimiento · {result.folio}</p>
         <a href={result.downloadUrl}>Descargar reporte PDF</a>
+        {result.readmeSignals.length > 0 && <p>
+          Señales del README · {result.readmeSignals.map((signal) => readmeLabels[signal]).join(', ')}
+        </p>}
         {result.findings.map((finding, index) => <article key={index}>
           <h3>{labels[finding.status]}</h3><p>{finding.observation}</p><p>{finding.recommendation}</p>
           {finding.sources.map((source) => <p key={source.label}>{source.label}</p>)}
