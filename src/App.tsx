@@ -4,13 +4,16 @@ import { createHttpLearningAdapter } from './adapters/httpLearningAdapter'
 import { createMockAuthAdapter } from './adapters/mockAuthAdapter'
 import { createMockLearningAdapter } from './adapters/mockLearningAdapter'
 import type { AuthSession } from './domain/auth'
+import { AdminAccountsPage } from './pages/AdminAccountsPage'
 import { CertificatePage } from './pages/CertificatePage'
+import { AuditPage } from './pages/AuditPage'
 import { CourseCatalogPage } from './pages/CourseCatalogPage'
 import { CoursePathPage } from './pages/CoursePathPage'
 import { ExercisePage } from './pages/ExercisePage'
 import { GlossaryPage } from './pages/GlossaryPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
+import { PrivacyPage } from './pages/PrivacyPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ResultPage } from './pages/ResultPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
@@ -63,6 +66,11 @@ export default function App() {
   if (sessionError) return <div className="boot-state" role="alert">{sessionError}</div>
   const segments = route.split('/').filter(Boolean)
   if (session) {
+    if (useHttpIdentity && route === 'administracion' && session.user.role === 'ADMIN') {
+      return <AdminAccountsPage session={session} onLogout={logout} />
+    }
+    if (useHttpIdentity && route === 'auditor') return <AuditPage session={session} onLogout={logout} />
+    if (useHttpIdentity && route === 'privacidad') return <PrivacyPage session={session} onLogout={logout} />
     if (route === 'inicio') return <HomePage session={session} adapter={learningAdapter} onLogout={logout} />
     if (route === 'cursos') return <CourseCatalogPage session={session} adapter={learningAdapter} onLogout={logout} simulated={!useHttpIdentity} />
     if (segments[0] === 'curso' && segments[1]) {

@@ -25,6 +25,9 @@ En este modo, el registro y la sesión usan PostgreSQL. Vite reenvía `/api`
 al backend. El catálogo, la ruta, el glosario, los ejercicios y la maestría
 consumen publicaciones vigentes. Al aprobar maestría, la pantalla de constancia
 solicita el PDF de la versión acreditada y ofrece descargarlo.
+El auditor conserva dictámenes por proyecto. Privacidad permite registrar
+solicitudes y consultar su estado y vencimiento.
+El panel de administración permite consultar cuentas y desactivar cuentas activas de usuarios.
 
 ## Verificación
 

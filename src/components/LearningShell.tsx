@@ -4,13 +4,15 @@ import { Brand } from './Brand'
 
 interface LearningShellProps {
   session: AuthSession
-  active: 'inicio' | 'cursos'
+  active: 'inicio' | 'cursos' | 'auditor' | 'privacidad' | 'administracion'
   onLogout: () => Promise<void>
   children: ReactNode
 }
 
 export function LearningShell({ session, active, onLogout, children }: LearningShellProps) {
   const initials = session.user.fullName.split(' ').slice(0, 2).map((part) => part[0]).join('').toUpperCase()
+  const auditor = import.meta.env.VITE_LEGALCODE_IDENTITY === 'http'
+    ? <a className={active === 'auditor' ? 'active' : ''} href="#/auditor">Auditor</a> : null
   return (
     <div className="learning-shell">
       <a className="skip-link" href="#main-content">Saltar al contenido</a>
@@ -19,9 +21,11 @@ export function LearningShell({ session, active, onLogout, children }: LearningS
         <nav aria-label="Navegación principal">
           <a className={active === 'inicio' ? 'active' : ''} href="#/inicio">Inicio</a>
           <a className={active === 'cursos' ? 'active' : ''} href="#/cursos">Cursos</a>
-          <span aria-disabled="true">Juegos <small>después</small></span>
+          {auditor}
         </nav>
         <div className="account-actions">
+          {auditor && session.user.role === 'ADMIN' && <a className="text-action" href="#/administracion">Administración</a>}
+          {auditor && <a className="text-action" href="#/privacidad">Privacidad</a>}
           <span className="account-avatar" aria-label={`Cuenta de ${session.user.fullName}`}>{initials}</span>
           <button className="text-action" type="button" onClick={onLogout}>Salir</button>
         </div>
@@ -30,7 +34,7 @@ export function LearningShell({ session, active, onLogout, children }: LearningS
       <nav className="mobile-nav" aria-label="Navegación móvil">
         <a className={active === 'inicio' ? 'active' : ''} href="#/inicio">Inicio</a>
         <a className={active === 'cursos' ? 'active' : ''} href="#/cursos">Cursos</a>
-        <span>Juegos</span>
+        {auditor}
       </nav>
     </div>
   )
