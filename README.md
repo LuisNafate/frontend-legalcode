@@ -1,6 +1,6 @@
 # Frontend
 
-Aplicación React del hito 1. Incluye registro, acceso e inicio autenticado simulados mediante un adaptador local. No realiza peticiones HTTP: `src/adapters/httpAuthAdapter.ts` queda como frontera explícita hasta que exista un contrato aprobado.
+Aplicación React del hito 1. El registro usa la API real de Django (`src/adapters/httpAuthAdapter.ts`, según `docs/frontend-registration-contract.md` del backend). El acceso y el inicio autenticado siguen simulados con el adaptador local hasta que el contrato de sesión deje de ser borrador.
 
 ## Arranque
 
@@ -8,6 +8,8 @@ Aplicación React del hito 1. Incluye registro, acceso e inicio autenticado simu
 pnpm install
 pnpm dev
 ```
+
+Requiere el backend en `http://127.0.0.1:8000`; en desarrollo, Vite redirige `/api` a Django (Django no habilita CORS). Para otro origen, define `VITE_API_BASE_URL`.
 
 Abrir `http://localhost:5173/#/registro`.
 
@@ -20,7 +22,8 @@ pnpm build
 
 ## Vistas
 
-- `/#/registro`: alta con mayoría de edad, Términos, aviso y finalidades necesarias separadas del consentimiento opcional.
+- `/#/registro`: alta con mayoría de edad, Términos, aviso y finalidades cargados desde `GET /api/v1/identity/registration-options/`. El envío usa `POST /api/v1/identity/registrations/` con `Idempotency-Key`; un reintento idéntico reutiliza la llave y cualquier cambio genera una nueva.
+- `/#/verificacion-pendiente`: confirmación tras `201`. El alta no abre sesión ni envía todavía un correo real.
 - `/#/acceso`: ingreso con una cuenta creada durante la misma pestaña.
 - `/#/inicio`: confirmación de sesión mock y UUID público.
 
