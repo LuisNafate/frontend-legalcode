@@ -258,7 +258,7 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
           </label>
         </fieldset>
 
-        <aside className="legal-summary" aria-labelledby="simplified-notice-title">
+        {config.privacyNotice.version === '1.2' ? <aside className="legal-summary" aria-labelledby="simplified-notice-title">
           <div>
             <strong id="simplified-notice-title">{SIMPLIFIED_PRIVACY_NOTICE.title}</strong>
           </div>
@@ -273,7 +273,13 @@ export function RegisterPage({ adapter, google }: RegisterPageProps) {
               {SIMPLIFIED_PRIVACY_NOTICE.contactEmail}
             </a>.
           </p>
-        </aside>
+        </aside> : (
+          <aside className="legal-summary">
+            <a href={config.privacyNotice.url} target="_blank" rel="noopener noreferrer">
+              {config.privacyNotice.title} (versión {config.privacyNotice.version})
+            </a>
+          </aside>
+        )}
 
         <fieldset>
           <legend>Finalidades primarias</legend>
