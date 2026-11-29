@@ -15,7 +15,7 @@ export function VerificationPendingPage({ accountUuid }: VerificationPendingPage
           Para activarla tendrás que confirmar tu correo electrónico. El registro no abre una sesión.
         </p>
         <p className="fieldset-note">
-          En este entorno de desarrollo todavía no se envía un correo real ni está disponible la activación.
+          En este entorno de desarrollo no se envía un correo real: el enlace de verificación aparece en la consola del worker.
         </p>
         {accountUuid ? (
           <p className="field-help">Folio de registro: <code>{accountUuid}</code></p>

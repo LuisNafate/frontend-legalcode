@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createHttpRegistrationAdapter } from './httpAuthAdapter'
+import { createHttpEmailVerificationAdapter, createHttpRegistrationAdapter } from './httpAuthAdapter'
+import { verificationTokenFromHash } from '../domain/emailVerification'
 import {
   RegistrationError,
   buildRegistrationRequest,
@@ -177,5 +178,46 @@ describe('httpRegistrationAdapter', () => {
     const { fetch } = fakeFetch([new Response('<html>', { status: 502 })])
     const adapter = createHttpRegistrationAdapter({ fetch })
     await expect(adapter.register(request)).rejects.toMatchObject({ code: 'UNEXPECTED_RESPONSE', status: 502 })
+  })
+})
+
+describe('httpEmailVerificationAdapter', () => {
+  const verified = { account_uuid: 'acc-1', status: 'ACTIVE', already_verified: false }
+
+  it('envía el token por POST y devuelve el resultado', async () => {
+    const { calls, fetch } = fakeFetch([json(200, verified)])
+    const adapter = createHttpEmailVerificationAdapter({ fetch })
+
+    await expect(adapter.verifyEmail('token-abc')).resolves.toEqual(verified)
+    expect(calls[0].url).toBe('/api/v1/identity/email-verifications/')
+    expect(calls[0].init?.method).toBe('POST')
+    expect(JSON.parse(String(calls[0].init?.body))).toEqual({ token: 'token-abc' })
+  })
+
+  it.each([
+    [400, 'INVALID_VERIFICATION_TOKEN'],
+    [410, 'VERIFICATION_TOKEN_EXPIRED'],
+    [409, 'ACCOUNT_NOT_VERIFIABLE'],
+  ])('traduce %s a su código', async (status, code) => {
+    const { fetch } = fakeFetch([json(status, { code, detail: 'x' })])
+    const adapter = createHttpEmailVerificationAdapter({ fetch })
+
+    await expect(adapter.verifyEmail('t')).rejects.toMatchObject({ code, status })
+  })
+
+  it('distingue fallos de red y respuestas incompletas', async () => {
+    const { fetch } = fakeFetch([new TypeError('Failed to fetch'), json(200, { account_uuid: 'acc-1' })])
+    const adapter = createHttpEmailVerificationAdapter({ fetch })
+
+    await expect(adapter.verifyEmail('t')).rejects.toMatchObject({ code: 'NETWORK_ERROR' })
+    await expect(adapter.verifyEmail('t')).rejects.toMatchObject({ code: 'UNEXPECTED_RESPONSE' })
+  })
+})
+
+describe('verificationTokenFromHash', () => {
+  it('lee y decodifica el token del hash', () => {
+    expect(verificationTokenFromHash('#/verificar-correo?token=abc%3Adef')).toBe('abc:def')
+    expect(verificationTokenFromHash('#/verificar-correo')).toBeNull()
+    expect(verificationTokenFromHash('#/verificar-correo?token=')).toBeNull()
   })
 })

@@ -5,10 +5,12 @@ import {
   type RegistrationOptions,
   type RegistrationRequest,
 } from '../domain/registration'
+import type { EmailVerificationClient, EmailVerificationResult } from '../domain/emailVerification'
 
 /**
  * Adaptador HTTP del registro local (backend-legalcode/docs/frontend-registration-contract.md).
- * El inicio de sesión sigue en el adaptador mock hasta que su contrato deje de ser borrador.
+ * Incluye la verificación de correo. El inicio de sesión sigue en el adaptador mock hasta
+ * que su contrato deje de ser borrador.
  */
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
@@ -127,6 +129,50 @@ export function createHttpRegistrationAdapter(
         pending = null
       }
       throw error
+    },
+  }
+}
+
+const EMAIL_VERIFICATIONS_PATH = '/api/v1/identity/email-verifications/'
+
+export interface HttpEmailVerificationAdapterOptions {
+  baseUrl?: string
+  fetch?: FetchLike
+}
+
+export function createHttpEmailVerificationAdapter(
+  options: HttpEmailVerificationAdapterOptions = {},
+): EmailVerificationClient {
+  const baseUrl = (options.baseUrl ?? import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
+  const fetchImpl: FetchLike = options.fetch ?? ((input, init) => globalThis.fetch(input, init))
+
+  return {
+    async verifyEmail(token: string): Promise<EmailVerificationResult> {
+      let response: Response
+      try {
+        response = await fetchImpl(`${baseUrl}${EMAIL_VERIFICATIONS_PATH}`, {
+          method: 'POST',
+          headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token }),
+        })
+      } catch {
+        throw new RegistrationError('NETWORK_ERROR', 'No fue posible conectar con la API.')
+      }
+      const body = await readJson(response)
+      if (response.status !== 200) throw errorFromResponse(response.status, body)
+      const result = body as Partial<EmailVerificationResult> | null
+      if (
+        typeof result?.account_uuid !== 'string' ||
+        result.status !== 'ACTIVE' ||
+        typeof result.already_verified !== 'boolean'
+      ) {
+        throw new RegistrationError('UNEXPECTED_RESPONSE', 'Respuesta de verificación incompleta.', 200)
+      }
+      return {
+        account_uuid: result.account_uuid,
+        status: 'ACTIVE',
+        already_verified: result.already_verified,
+      }
     },
   }
 }

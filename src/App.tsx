@@ -1,19 +1,25 @@
 import { useEffect, useState } from 'react'
-import { createHttpRegistrationAdapter } from './adapters/httpAuthAdapter'
+import {
+  createHttpEmailVerificationAdapter,
+  createHttpRegistrationAdapter,
+} from './adapters/httpAuthAdapter'
 import { createMockAuthAdapter } from './adapters/mockAuthAdapter'
 import type { AuthSession } from './domain/auth'
+import { verificationTokenFromHash } from './domain/emailVerification'
 import type { RegistrationCreated } from './domain/registration'
+import { EmailVerificationPage } from './pages/EmailVerificationPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { VerificationPendingPage } from './pages/VerificationPendingPage'
 
-// El login sigue simulado; el registro usa la API real de Django.
+// El login sigue simulado; el registro y la verificación usan la API real de Django.
 const authAdapter = createMockAuthAdapter()
 const registrationClient = createHttpRegistrationAdapter()
+const emailVerificationClient = createHttpEmailVerificationAdapter()
 
 function routeFromHash() {
-  return window.location.hash.replace('#/', '') || 'registro'
+  return window.location.hash.replace('#/', '').split('?')[0] || 'registro'
 }
 
 export default function App() {
@@ -52,6 +58,10 @@ export default function App() {
   if (route === 'inicio' && session) return <HomePage session={session} onLogout={logout} />
   if (route === 'acceso') return <LoginPage adapter={authAdapter} onAuthenticated={authenticated} />
   if (route === 'verificacion-pendiente') return <VerificationPendingPage accountUuid={registeredAccount} />
+  if (route === 'verificar-correo') {
+    const token = verificationTokenFromHash(window.location.hash)
+    return <EmailVerificationPage key={token ?? 'sin-token'} client={emailVerificationClient} token={token} />
+  }
   return <RegisterPage client={registrationClient} onRegistered={registered} />
 }
 
