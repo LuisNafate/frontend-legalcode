@@ -138,6 +138,11 @@ export function createHttpRegistrationAdapter({
       if (code === 'IDEMPOTENCY_IN_PROGRESS') {
         throw new AuthError('IDEMPOTENCY_IN_PROGRESS', detail, true)
       }
+      // Los Términos o las finalidades enviados ya no son los vigentes: el formulario debe
+      // recargar las opciones y pedir de nuevo las confirmaciones, no repetir el mismo envío.
+      if (code === 'PURPOSE_NOT_CURRENT' || code === 'TERMS_NOT_CURRENT') {
+        throw new AuthError('REGISTRATION_OPTIONS_CHANGED', detail)
+      }
       throw new AuthError(
         'REGISTRATION_UNAVAILABLE',
         detail,
