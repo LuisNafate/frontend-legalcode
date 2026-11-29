@@ -1,40 +1,69 @@
+import { useEffect, useState } from 'react'
 import type { AuthSession } from '../domain/auth'
-import { Brand } from '../components/Brand'
+import type { CourseSummary, LearningAdapter } from '../domain/learning'
+import { ErrorBlock, LearningShell, LoadingBlock } from '../components/LearningShell'
 
 interface HomePageProps {
   session: AuthSession
+  adapter: LearningAdapter
   onLogout: () => Promise<void>
 }
 
-export function HomePage({ session, onLogout }: HomePageProps) {
+export function HomePage({ session, adapter, onLogout }: HomePageProps) {
+  const [courses, setCourses] = useState<CourseSummary[] | null>(null)
+  const [error, setError] = useState('')
+  const [reload, setReload] = useState(0)
   const firstName = session.user.fullName.split(' ')[0]
 
+  useEffect(() => {
+    let active = true
+    adapter.listCourses().then((value) => active && setCourses(value)).catch(() => active && setError('No pudimos cargar tu avance.'))
+    return () => { active = false }
+  }, [adapter, reload])
+
+  const current = courses?.find((course) => course.progressState === 'IN_PROGRESS') ?? courses?.[0]
+  const totalStars = courses?.reduce((sum, course) => sum + course.totalStars, 0) ?? 0
+  const completed = courses?.reduce((sum, course) => sum + course.completedLevels, 0) ?? 0
+
   return (
-    <div className="home-shell">
-      <header className="home-header">
-        <Brand />
-        <button className="text-action" type="button" onClick={onLogout}>Cerrar sesión</button>
-      </header>
-      <main className="home-main">
-        <section className="welcome-panel">
-          <div>
-            <p className="context-line">Cuenta de aprendizaje activa</p>
-            <h1>Tu ruta comienza aquí, {firstName}.</h1>
-            <p>El registro simulado quedó completo. Cuando el contrato HTTP sea aprobado, esta misma interfaz cambiará del adaptador mock al servicio de Django.</p>
-            <p className="next-milestone">El catálogo y la primera ruta se conectarán en el hito 2.</p>
-          </div>
-          <img src="/brand/lex-transparent.png" alt="Lex sostiene su portapapeles" />
-        </section>
-        <section className="milestone-note" aria-labelledby="milestone-title">
-          <h2 id="milestone-title">Hito 1 listo para integración</h2>
-          <dl>
-            <div><dt>Identidad pública</dt><dd>{session.user.publicId}</dd></div>
-            <div><dt>Rol simulado</dt><dd>{session.user.role}</dd></div>
-            <div><dt>Persistencia</dt><dd>Solo esta pestaña del navegador</dd></div>
-          </dl>
-        </section>
-      </main>
-    </div>
+    <LearningShell session={session} active="inicio" onLogout={onLogout}>
+      <section className="home-overview">
+        <div className="home-greeting">
+          <h1>{firstName}, tu siguiente decisión legal ya está lista.</h1>
+          <p>Continúa una ruta corta, revisa el fundamento y conserva tu mejor resultado.</p>
+        </div>
+        {error ? <ErrorBlock message={error} onRetry={() => { setError(''); setReload((value) => value + 1) }} /> : null}
+        {!courses && !error && <LoadingBlock label="Preparando tu ruta" />}
+        {courses?.length === 0 && <p>Todavía no hay cursos publicados.</p>}
+        {current && courses && (
+          <>
+            <div className="progress-strip" aria-label="Resumen de progreso">
+              <div><span>Estrellas</span><strong>{totalStars}</strong><small>mejor marca acumulada</small></div>
+              <div><span>Niveles aprobados</span><strong>{completed}</strong><small>de {courses.reduce((sum, course) => sum + course.totalLevels, 0)}</small></div>
+              <div><span>Cursos disponibles</span><strong>{courses.length}</strong><small>fase piloto</small></div>
+              <div><span>Constancias</span><strong>{courses.filter((course) => course.progressState === 'MASTERED').length}</strong><small>por versión aprobada</small></div>
+            </div>
+            <div className="home-grid">
+              <section className="continue-panel">
+                <div>
+                  <span className="legal-code">{current?.legalCode}</span>
+                  <h2>{current?.title}</h2>
+                  <p>{current?.description}</p>
+                </div>
+                <div className="continue-progress">
+                  <span>{current?.progressPercent}% de niveles</span>
+                  <div aria-hidden="true"><i style={{ width: `${current?.progressPercent ?? 0}%` }} /></div>
+                </div>
+                <a className="primary-action button-link" href={`#/curso/${current?.publicId}`}>Continuar ruta</a>
+              </section>
+              <aside className="lex-note">
+                <img src="/brand/lex-transparent.png" alt="Lex, guía de LegalCode" />
+                <div><strong>Antes de responder</strong><p>Abre el glosario del curso. Los términos aparecen con su referencia legal.</p></div>
+              </aside>
+            </div>
+          </>
+        )}
+      </section>
+    </LearningShell>
   )
 }
-

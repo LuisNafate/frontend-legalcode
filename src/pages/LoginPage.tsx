@@ -54,4 +54,3 @@ export function LoginPage({ adapter, onAuthenticated }: LoginPageProps) {
     </AuthShell>
   )
 }
-

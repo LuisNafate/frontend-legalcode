@@ -30,4 +30,3 @@ export function AuthShell({ children, title, description }: AuthShellProps) {
     </div>
   )
 }
-

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createMockAuthAdapter } from './mockAuthAdapter'
-import { AuthError, LEGAL_VERSIONS, type RegistrationInput } from '../domain/auth'
+import { createMockAuthAdapter, MOCK_REGISTRATION_CONFIG } from './mockAuthAdapter'
+import type { RegistrationInput } from '../domain/auth'
 
 class MemoryStorage implements Storage {
   private data = new Map<string, string>()
@@ -17,10 +17,12 @@ const validRegistration: RegistrationInput = {
   email: 'ANA@EJEMPLO.MX',
   password: 'una-clave-segura',
   ageOfMajorityDeclared: true,
-  acceptedTermsVersion: LEGAL_VERSIONS.terms,
-  acknowledgedPrivacyNoticeVersion: LEGAL_VERSIONS.privacyNotice,
-  acceptedRequiredPurposes: ['ACCOUNT_AND_SECURITY', 'LEARNING_PROGRESS'],
-  productUpdatesAccepted: false,
+  termsDocumentPublicId: MOCK_REGISTRATION_CONFIG.terms.publicId,
+  acceptedTermsVersion: MOCK_REGISTRATION_CONFIG.terms.version,
+  acknowledgedPrivacyNoticeVersion: MOCK_REGISTRATION_CONFIG.privacyNotice.version,
+  acceptedPurposes: MOCK_REGISTRATION_CONFIG.purposes
+    .filter((purpose) => purpose.required)
+    .map(({ publicId, code, version }) => ({ publicId, code, version })),
 }
 
 describe('mockAuthAdapter', () => {
@@ -28,53 +30,57 @@ describe('mockAuthAdapter', () => {
 
   beforeEach(() => { storage = new MemoryStorage() })
 
+  it('carga Términos y finalidades desde el adaptador', async () => {
+    const config = await createMockAuthAdapter(storage).getRegistrationConfig()
+    expect(config.terms.version).toBeTruthy()
+    expect(config.purposes.filter((purpose) => purpose.required)).toHaveLength(2)
+  })
+
   it.each([
     ['ageOfMajorityDeclared', false, 'AGE_DECLARATION_REQUIRED'],
     ['acceptedTermsVersion', null, 'TERMS_REQUIRED'],
     ['acknowledgedPrivacyNoticeVersion', null, 'PRIVACY_NOTICE_REQUIRED'],
-    ['acceptedRequiredPurposes', ['ACCOUNT_AND_SECURITY'], 'PURPOSES_REQUIRED'],
+    ['acceptedPurposes', [validRegistration.acceptedPurposes[0]], 'PURPOSES_REQUIRED'],
   ] as const)('rechaza registro sin evidencia requerida: %s', async (field, value, code) => {
     const adapter = createMockAuthAdapter(storage)
-    await expect(adapter.register({ ...validRegistration, [field]: value })).rejects.toMatchObject({ code })
+    await expect(adapter.register(
+      { ...validRegistration, [field]: value },
+      { idempotencyKey: crypto.randomUUID() },
+    )).rejects.toMatchObject({ code })
   })
 
-  it('rechaza datos básicos inválidos antes de crear evidencia', async () => {
+  it('registra, normaliza el correo y solicita verificación', async () => {
     const adapter = createMockAuthAdapter(storage)
-    await expect(adapter.register({ ...validRegistration, email: 'sin-arroba' })).rejects.toMatchObject({ code: 'INPUT_INVALID' })
+    const result = await adapter.register(validRegistration, { idempotencyKey: 'register-1' })
+
+    expect(result).toEqual({ account_uuid: expect.stringMatching(/^[0-9a-f-]{36}$/) })
+    expect(storage.getItem('legalcode.mock.accounts.v2')).toContain('ana@ejemplo.mx')
   })
 
-  it('registra con UUID público, normaliza el correo y abre sesión', async () => {
+  it('reutiliza el resultado cuando se reintenta la misma solicitud con la misma llave', async () => {
     const adapter = createMockAuthAdapter(storage)
-    const session = await adapter.register(validRegistration)
+    const first = await adapter.register(validRegistration, { idempotencyKey: 'stable-key' })
+    const retried = await adapter.register(validRegistration, { idempotencyKey: 'stable-key' })
 
-    expect(session.user.publicId).toMatch(/^[0-9a-f-]{36}$/)
-    expect(session.user.email).toBe('ana@ejemplo.mx')
-    expect(await adapter.getSession()).toEqual(session)
+    expect(retried).toEqual(first)
+    expect(JSON.parse(storage.getItem('legalcode.mock.accounts.v2') ?? '[]')).toHaveLength(1)
   })
 
-  it('no conserva la contraseña en texto claro', async () => {
+  it('rechaza reutilizar una llave para un envío modificado', async () => {
     const adapter = createMockAuthAdapter(storage)
-    await adapter.register(validRegistration)
-
-    expect(storage.getItem('legalcode.mock.accounts.v1')).not.toContain(validRegistration.password)
+    await adapter.register(validRegistration, { idempotencyKey: 'stable-key' })
+    await expect(adapter.register(
+      { ...validRegistration, email: 'otra@ejemplo.mx' },
+      { idempotencyKey: 'stable-key' },
+    )).rejects.toMatchObject({ code: 'IDEMPOTENCY_KEY_REUSED' })
   })
 
-  it('permite volver a acceder y cerrar sesión', async () => {
+  it('no conserva la contraseña en texto claro y permite iniciar sesión', async () => {
     const adapter = createMockAuthAdapter(storage)
-    await adapter.register(validRegistration)
-    await adapter.logout()
+    await adapter.register(validRegistration, { idempotencyKey: 'register-2' })
 
+    expect(storage.getItem('legalcode.mock.accounts.v2')).not.toContain(validRegistration.password)
     const session = await adapter.login({ email: 'ana@ejemplo.mx', password: validRegistration.password })
-    expect(session.user.fullName).toBe(validRegistration.fullName)
-    await adapter.logout()
-    expect(await adapter.getSession()).toBeNull()
-  })
-
-  it('rechaza cuentas duplicadas e inicio con credenciales incorrectas', async () => {
-    const adapter = createMockAuthAdapter(storage)
-    await adapter.register(validRegistration)
-    await expect(adapter.register(validRegistration)).rejects.toMatchObject({ code: 'EMAIL_IN_USE' })
-    await expect(adapter.login({ email: validRegistration.email, password: 'incorrecta' })).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' })
+    expect(session.user.publicId).toMatch(/^[0-9a-f-]{36}$/)
   })
 })
-

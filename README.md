@@ -1,6 +1,9 @@
 # Frontend
 
-Aplicación React del hito 1. Incluye registro, acceso e inicio autenticado simulados mediante un adaptador local. No realiza peticiones HTTP: `src/adapters/httpAuthAdapter.ts` queda como frontera explícita hasta que exista un contrato aprobado.
+Aplicación React del hito 1. Incluye registro, acceso e inicio autenticado simulados mediante un adaptador local. La UI obtiene Términos, Aviso de privacidad y finalidades desde `RegistrationAdapter`.
+
+`src/adapters/httpAuthAdapter.ts` conecta el registro, la verificación y la sesión
+al backend. Cada reintento del mismo registro conserva su `Idempotency-Key`.
 
 ## Arranque
 
@@ -11,6 +14,17 @@ pnpm dev
 
 Abrir `http://localhost:5173/#/registro`.
 
+Con Django escuchando en `127.0.0.1:8000`, inicia la conexión HTTP con:
+
+```powershell
+$env:VITE_LEGALCODE_IDENTITY = 'http'
+pnpm dev
+```
+
+En este modo, el registro y la sesión usan PostgreSQL. Vite reenvía `/api`
+al backend. El catálogo, la ruta, el glosario, los ejercicios y la maestría
+consumen publicaciones vigentes. Las constancias siguen en el modo de demostración.
+
 ## Verificación
 
 ```powershell
@@ -20,11 +34,10 @@ pnpm build
 
 ## Vistas
 
-- `/#/registro`: alta con mayoría de edad, Términos, aviso y finalidades necesarias separadas del consentimiento opcional.
+- `/#/registro`: carga legal, alta, errores reintentables y confirmación por correo.
 - `/#/acceso`: ingreso con una cuenta creada durante la misma pestaña.
 - `/#/inicio`: confirmación de sesión mock y UUID público.
 
 El mock usa `sessionStorage`, normaliza el correo y guarda únicamente un resumen SHA-256 de la contraseña para la simulación. No representa seguridad de producción ni sustituye la autenticación de Django.
 
 `prototype-html/` conserva las 19 vistas estáticas como referencia visual y para exportación a Figma. La fuente maestra de identidad permanece en `contexto/identidad/`.
-

@@ -1,25 +1,51 @@
-export const LEGAL_VERSIONS = {
-  terms: '2026-11-10',
-  privacyNotice: '2026-11-10',
-  purposes: '2026-11-10',
-} as const
+export interface RegistrationLegalDocument {
+  publicId: string
+  kind: 'TERMS' | 'PRIVACY_NOTICE'
+  title: string
+  version: string
+  summary: string
+  url: string
+  effectiveFrom: string
+}
 
-export type RequiredPurpose = 'ACCOUNT_AND_SECURITY' | 'LEARNING_PROGRESS'
+export interface RegistrationPurpose {
+  publicId: string
+  code: string
+  title: string
+  description: string
+  required: boolean
+  version: string
+}
 
-export const REQUIRED_PURPOSES: readonly RequiredPurpose[] = [
-  'ACCOUNT_AND_SECURITY',
-  'LEARNING_PROGRESS',
-]
+export interface RegistrationConfig {
+  terms: RegistrationLegalDocument
+  privacyNotice: RegistrationLegalDocument
+  purposes: RegistrationPurpose[]
+}
+
+export interface AcceptedPurpose {
+  publicId: string
+  code: string
+  version: string
+}
 
 export interface RegistrationInput {
   fullName: string
   email: string
   password: string
   ageOfMajorityDeclared: boolean
+  termsDocumentPublicId: string | null
   acceptedTermsVersion: string | null
   acknowledgedPrivacyNoticeVersion: string | null
-  acceptedRequiredPurposes: RequiredPurpose[]
-  productUpdatesAccepted: boolean
+  acceptedPurposes: AcceptedPurpose[]
+}
+
+export interface RegistrationRequestOptions {
+  idempotencyKey: string
+}
+
+export interface RegistrationResult {
+  account_uuid: string
 }
 
 export interface LoginInput {
@@ -31,7 +57,7 @@ export interface AuthUser {
   publicId: string
   fullName: string
   email: string
-  role: 'USER'
+  role: 'USER' | 'ADMIN'
 }
 
 export interface AuthSession {
@@ -47,18 +73,32 @@ export type AuthErrorCode =
   | 'PURPOSES_REQUIRED'
   | 'EMAIL_IN_USE'
   | 'INVALID_CREDENTIALS'
+  | 'IDEMPOTENCY_KEY_REUSED'
+  | 'IDEMPOTENCY_IN_PROGRESS'
+  | 'REGISTRATION_CONFIG_UNAVAILABLE'
+  | 'REGISTRATION_UNAVAILABLE'
+  | 'SESSION_UNAVAILABLE'
 
 export class AuthError extends Error {
-  constructor(public readonly code: AuthErrorCode, message: string) {
+  constructor(
+    public readonly code: AuthErrorCode,
+    message: string,
+    public readonly retryable = false,
+  ) {
     super(message)
     this.name = 'AuthError'
   }
 }
 
-export interface AuthAdapter {
+export interface RegistrationAdapter {
+  getRegistrationConfig(): Promise<RegistrationConfig>
+  register(input: RegistrationInput, options: RegistrationRequestOptions): Promise<RegistrationResult>
+}
+
+export interface SessionAdapter {
   getSession(): Promise<AuthSession | null>
-  register(input: RegistrationInput): Promise<AuthSession>
   login(input: LoginInput): Promise<AuthSession>
   logout(): Promise<void>
 }
 
+export interface AuthAdapter extends RegistrationAdapter, SessionAdapter {}
