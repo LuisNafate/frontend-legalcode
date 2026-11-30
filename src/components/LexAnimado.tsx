@@ -1,7 +1,9 @@
 import './LexAnimado.css'
 
-// Capas recortadas de /brand/lex-transparent.png (1149 × 1368) sin redibujar a Lex:
-// los pies quedan fijos, el cuerpo respira desde la cadera y la mano saluda desde la muñeca.
+// Capas recortadas de /brand/lex-transparent.png (1149 × 1368) sin redibujar a Lex.
+// En el dibujo el cuerpo no toca los pies: los pies quedan fijos y el cuerpo flota sobre ellos;
+// el portapapeles y la mano siguen al cuerpo con un leve retraso, y la mano además saluda.
+// Bajo el portapapeles, la capa del cuerpo lleva un relleno con los colores vecinos.
 // Los párpados se recortan con una máscara hecha de los pixeles del ojo (blanco y pupila).
 const WIDTH = 1149
 const HEIGHT = 1368
@@ -38,18 +40,27 @@ export function LexAnimado({ className = '' }: { className?: string }) {
         </mask>
       </defs>
       <image href="/brand/lex/lex-pies.webp" width={WIDTH} height={HEIGHT} />
-      <g className="lex-animado__respira">
-        <image href="/brand/lex/lex-cuerpo.webp" width={WIDTH} height={HEIGHT} />
-        <g mask="url(#lex-animado-ojos)">
-          {eyes.map((eye) => (
-            <g key={eye.id} className="lex-animado__parpado">
-              <path d={eye.lid} fill="#61ab37" />
-              <path d={eye.crease} fill="none" stroke="#2f6420" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
-              <path d={eye.edge} fill="none" stroke="#397829" strokeWidth="8" strokeLinejoin="round" />
+      <g className="lex-animado__flota">
+        <g className="lex-animado__balanceo">
+          <g className="lex-animado__respira">
+            <image href="/brand/lex/lex-cuerpo.webp" width={WIDTH} height={HEIGHT} />
+            <g mask="url(#lex-animado-ojos)">
+              {eyes.map((eye) => (
+                <g key={eye.id} className="lex-animado__parpado">
+                  <path d={eye.lid} fill="#61ab37" />
+                  <path d={eye.crease} fill="none" stroke="#2f6420" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d={eye.edge} fill="none" stroke="#397829" strokeWidth="8" strokeLinejoin="round" />
+                </g>
+              ))}
             </g>
-          ))}
+          </g>
+          <g className="lex-animado__portapapeles-flota">
+            <image className="lex-animado__portapapeles" href="/brand/lex/lex-portapapeles.webp" width={WIDTH} height={HEIGHT} />
+          </g>
+          <g className="lex-animado__mano-flota">
+            <image className="lex-animado__mano" href="/brand/lex/lex-mano.webp" width={WIDTH} height={HEIGHT} />
+          </g>
         </g>
-        <image className="lex-animado__mano" href="/brand/lex/lex-mano.webp" width={WIDTH} height={HEIGHT} />
       </g>
     </svg>
   )
