@@ -34,3 +34,10 @@ it.each(['acceso', 'registro'])('muestra y oculta la contraseña en %s sin perde
   expect(login).not.toHaveBeenCalled()
   expect(register).not.toHaveBeenCalled()
 })
+
+it('oculta el acceso con Google también con el backend real', () => {
+  vi.stubEnv('VITE_LEGALCODE_IDENTITY', 'http')
+  render(<LoginPage adapter={createMockAuthAdapter()} onAuthenticated={() => {}} />)
+  expect(screen.getByRole('button', { name: 'Iniciar sesión' })).not.toBeNull()
+  expect(screen.queryByText(/Google/)).toBeNull()
+})

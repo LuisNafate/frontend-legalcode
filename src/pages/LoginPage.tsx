@@ -3,6 +3,9 @@ import { AuthError, type AuthAdapter, type AuthSession } from '../domain/auth'
 import { AuthShell } from '../components/AuthShell'
 import { PasswordField } from '../components/PasswordField'
 
+// Oculto por el momento. Para volver a mostrar «Continuar con Google», cambia este valor a true.
+const SHOW_GOOGLE_LOGIN: boolean = false
+
 interface LoginPageProps {
   adapter: AuthAdapter
   onAuthenticated: (session: AuthSession) => void
@@ -44,7 +47,7 @@ export function LoginPage({ adapter, onAuthenticated, googleError }: LoginPagePr
         <button className="primary-action" disabled={submitting} type="submit">
           {submitting ? 'Verificando…' : 'Iniciar sesión'}
         </button>
-        {import.meta.env.VITE_LEGALCODE_IDENTITY === 'http' &&
+        {SHOW_GOOGLE_LOGIN && import.meta.env.VITE_LEGALCODE_IDENTITY === 'http' &&
           <a className="google-action" href="/api/v1/identity/google/">Continuar con Google</a>}
         <p className="auth-switch">¿Aún no tienes cuenta? <a href="#/registro">Regístrate</a></p>
       </form>
