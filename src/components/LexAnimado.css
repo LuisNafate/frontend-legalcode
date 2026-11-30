@@ -21,20 +21,20 @@
 .lex-animado__parpado { transform: translateY(-180px); }
 
 /* Curva senoidal: el movimiento acelera y frena sin cortes. Las capas que siguen al cuerpo
-   comparten su ciclo de 6 s, desfasado unas décimas, para que parezcan arrastradas por él. */
+   comparten su ciclo de 3.6 s, desfasado unas décimas, para que parezcan arrastradas por él. */
 @media (prefers-reduced-motion: no-preference) {
   .lex-animado {
     --lex-suave: cubic-bezier(.37, 0, .63, 1);
   }
 
-  .lex-animado__flota { animation: lex-flota 3s var(--lex-suave) infinite alternate; }
-  .lex-animado__balanceo { animation: lex-balanceo 4.6s var(--lex-suave) -2.3s infinite alternate; }
-  .lex-animado__respira { animation: lex-respira 2.4s var(--lex-suave) infinite alternate; }
-  .lex-animado__parpado { animation: lex-parpadea 7s linear 1s infinite; }
-  .lex-animado__portapapeles-flota { animation: lex-sigue-izq 3s var(--lex-suave) -2.55s infinite alternate; }
-  .lex-animado__portapapeles { animation: lex-portapapeles 3.8s var(--lex-suave) -1s infinite alternate; }
-  .lex-animado__mano-flota { animation: lex-sigue-der 3s var(--lex-suave) -2.6s infinite alternate; }
-  .lex-animado__mano { animation: lex-saluda 7.2s var(--lex-suave) .4s infinite; }
+  .lex-animado__flota { animation: lex-flota 1.8s var(--lex-suave) infinite alternate; }
+  .lex-animado__balanceo { animation: lex-balanceo 2.8s var(--lex-suave) -1.4s infinite alternate; }
+  .lex-animado__respira { animation: lex-respira 1.6s var(--lex-suave) infinite alternate; }
+  .lex-animado__parpado { animation: lex-parpadea 5s linear .6s infinite; }
+  .lex-animado__portapapeles-flota { animation: lex-sigue-izq 1.8s var(--lex-suave) -3.3s infinite alternate; }
+  .lex-animado__portapapeles { animation: lex-portapapeles 2.4s var(--lex-suave) -.6s infinite alternate; }
+  .lex-animado__mano-flota { animation: lex-sigue-der 1.8s var(--lex-suave) -3.35s infinite alternate; }
+  .lex-animado__mano { animation: lex-saluda 4.5s var(--lex-suave) .3s infinite; }
 }
 
 @keyframes lex-flota {
@@ -67,7 +67,7 @@
   to { transform: rotate(2.5deg); }
 }
 
-/* Un parpadeo y, al final del ciclo, uno doble; cada cierre dura unos 140 ms. */
+/* Un parpadeo y, al final del ciclo, uno doble; cada cierre dura unos 100 ms. */
 @keyframes lex-parpadea {
   0%, 42%, 46%, 88%, 92%, 96%, 100% { transform: translateY(-180px); animation-timing-function: ease-in; }
   44%, 90%, 94% { transform: translateY(0); animation-timing-function: ease-out; }
