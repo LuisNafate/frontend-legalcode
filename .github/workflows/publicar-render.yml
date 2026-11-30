@@ -1,0 +1,64 @@
+name: Publicar frontend de LegalCode
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-legalcode-render
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Obtener el frontend de main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          path: frontend
+          persist-credentials: false
+
+      - name: Preparar Node y pnpm
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Probar y compilar el frontend
+        working-directory: frontend
+        env:
+          VITE_LEGALCODE_IDENTITY: http
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm test
+          pnpm build
+
+      - name: Obtener el repositorio que despliega Render
+        uses: actions/checkout@v6
+        with:
+          repository: LuisNafate/backend-legalcode
+          ref: main
+          ssh-key: ${{ secrets.LEGALCODE_BACKEND_DEPLOY_KEY }}
+          path: backend
+
+      - name: Sincronizar y enviar a main del backend
+        run: |
+          set -euo pipefail
+          source_commit=$(git -C frontend rev-parse HEAD)
+          python3 frontend/.github/sync-render-frontend.py frontend backend
+          git -C backend add -A -- frontend
+          if git -C backend diff --cached --quiet; then
+            echo "El frontend de $source_commit ya est? incorporado."
+            exit 0
+          fi
+          git -C backend config user.name 'github-actions[bot]'
+          git -C backend config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C backend commit -m "build(frontend): publicar ${source_commit:0:12}" -m "Frontend-Commit: $source_commit"
+          git -C backend push origin HEAD:refs/heads/main
