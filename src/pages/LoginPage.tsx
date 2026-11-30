@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { AuthError, type AuthAdapter, type AuthSession } from '../domain/auth'
 import { AuthShell } from '../components/AuthShell'
+import { PasswordField } from '../components/PasswordField'
 
 interface LoginPageProps {
   adapter: AuthAdapter
@@ -37,10 +38,7 @@ export function LoginPage({ adapter, onAuthenticated, googleError }: LoginPagePr
           Correo electrónico
           <input autoComplete="email" name="email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
         </label>
-        <label>
-          Contraseña
-          <input autoComplete="current-password" name="password" type="password" required value={password} onChange={(event) => setPassword(event.target.value)} />
-        </label>
+        <PasswordField autoComplete="current-password" name="password" required value={password} onChange={(event) => setPassword(event.target.value)} />
         <button className="forgot-link" disabled title="Se habilitará con el servicio de correo del backend" type="button">¿Olvidaste tu contraseña?</button>
         {(error || googleError) && <div className="form-error" role="alert">{error || googleError}</div>}
         <button className="primary-action" disabled={submitting} type="submit">
