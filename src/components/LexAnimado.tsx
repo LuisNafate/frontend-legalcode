@@ -1,3 +1,5 @@
+import { useId } from 'react'
+import { figureAttributes, type LexFigureProps } from './lexFigura'
 import './LexAnimado.css'
 
 // Capas recortadas de /brand/lex-transparent.png (1149 × 1368) sin redibujar a Lex.
@@ -23,19 +25,19 @@ const eyes = [
   },
 ]
 
-export function LexAnimado({ className = '' }: { className?: string }) {
+export function LexAnimado({ className = '', alt, align }: LexFigureProps) {
+  const maskId = `lex-ojos-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   return (
     <svg
-      className={`lex-animado ${className}`.trim()}
+      {...figureAttributes({ alt, align })}
+      className={`lex-figura lex-animado ${className}`.trim()}
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       width="440"
       height="524"
-      aria-hidden="true"
-      focusable="false"
       data-testid="lex-animado"
     >
       <defs>
-        <mask id="lex-animado-ojos" maskUnits="userSpaceOnUse" x="0" y="0" width={WIDTH} height={HEIGHT}>
+        <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={WIDTH} height={HEIGHT}>
           <image href="/brand/lex/lex-ojos-mascara.png" width={WIDTH} height={HEIGHT} />
         </mask>
       </defs>
@@ -44,7 +46,7 @@ export function LexAnimado({ className = '' }: { className?: string }) {
         <g className="lex-animado__balanceo">
           <g className="lex-animado__respira">
             <image href="/brand/lex/lex-cuerpo.webp" width={WIDTH} height={HEIGHT} />
-            <g mask="url(#lex-animado-ojos)">
+            <g mask={`url(#${maskId})`}>
               {eyes.map((eye) => (
                 <g key={eye.id} className="lex-animado__parpado">
                   <path d={eye.lid} fill="#61ab37" />

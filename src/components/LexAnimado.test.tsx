@@ -10,7 +10,7 @@ it('arma a Lex con pies fijos y cuerpo, portapapeles, mano y párpados flotando,
   const svg = screen.getByTestId('lex-animado')
 
   expect(svg.getAttribute('aria-hidden')).toBe('true')
-  expect(svg.getAttribute('class')).toBe('lex-animado landing__lex')
+  expect(svg.getAttribute('class')).toBe('lex-figura lex-animado landing__lex')
   expect(svg.getAttribute('viewBox')).toBe('0 0 1149 1368')
   const layers = [...svg.querySelectorAll('image')].filter((image) => !image.closest('mask')).map((image) => image.getAttribute('href'))
   expect(layers).toEqual([
