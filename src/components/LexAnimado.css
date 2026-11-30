@@ -1,0 +1,44 @@
+.lex-animado {
+  display: block;
+  overflow: visible;
+}
+
+.lex-animado__respira,
+.lex-animado__parpado,
+.lex-animado__mano {
+  transform-box: view-box;
+}
+
+/* Cadera de Lex: la respiración estira el torso hacia arriba y deja quietos los pies. */
+.lex-animado__respira { transform-origin: 574px 1104px; }
+
+/* Muñeca de la mano levantada. */
+.lex-animado__mano { transform-origin: 905px 866px; }
+
+/* Sin animación, el párpado queda arriba y fuera del ojo: Lex se ve igual que el PNG original. */
+.lex-animado__parpado { transform: translateY(-180px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lex-animado__respira { animation: lex-respira 4.2s ease-in-out infinite alternate; }
+  .lex-animado__parpado { animation: lex-parpadea 5.6s ease-in-out 1.2s infinite; }
+  .lex-animado__mano { animation: lex-saluda 7s ease-in-out .6s infinite; }
+}
+
+@keyframes lex-respira {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(1.012); }
+}
+
+@keyframes lex-parpadea {
+  0%, 90%, 100% { transform: translateY(-180px); }
+  93% { transform: translateY(0); }
+  96% { transform: translateY(-180px); }
+}
+
+@keyframes lex-saluda {
+  0%, 26%, 100% { transform: rotate(0deg); }
+  5% { transform: rotate(-14deg); }
+  10% { transform: rotate(8deg); }
+  15% { transform: rotate(-12deg); }
+  20% { transform: rotate(6deg); }
+}
