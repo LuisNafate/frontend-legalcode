@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { AuthSession } from '../domain/auth'
 import { courseStateLabel, type CourseDetail, type CourseSummary, type LearningAdapter } from '../domain/learning'
 import { ErrorBlock, LearningShell, LoadingBlock } from '../components/LearningShell'
-import { LexAnimado } from '../components/LexAnimado'
+import { LexExpresion, type LexExpression } from '../components/LexExpresion'
 import { LexGuide } from '../components/LexGuide'
 import type { Profile } from './ProfilePage'
 import './HomePage.css'
@@ -26,7 +26,7 @@ interface NextStep {
   meta: string
   action: string
   href: string
-  lex: { title: string; text: string }
+  lex: { expression: LexExpression; title: string; text: string }
 }
 
 async function loadHome(adapter: LearningAdapter): Promise<HomeData> {
@@ -43,7 +43,7 @@ function nextStep(course: CourseSummary, detail: CourseDetail | null): NextStep 
   if (course.progressState === 'MASTERED') {
     return {
       title: course.title, meta: 'Maestría acreditada', action: 'Ver constancia', href: `${route}/constancia`,
-      lex: { title: '¡Buen trabajo!', text: 'Tu maestría está acreditada. Vuelve al glosario cuando quieras repasar.' },
+      lex: { expression: 'COMPLIANT', title: '¡Buen trabajo!', text: 'Tu maestría está acreditada. Vuelve al glosario cuando quieras repasar.' },
     }
   }
   const level = detail?.levels.find((node) => node.status === 'AVAILABLE')
@@ -54,20 +54,20 @@ function nextStep(course: CourseSummary, detail: CourseDetail | null): NextStep 
       action: starting ? 'Comenzar curso' : `Continuar con el nivel ${level.order}`,
       href: `${route}/nivel/${level.publicId}`,
       lex: starting
-        ? { title: 'Empieza por lo esencial', text: 'Revisa el glosario antes de tu primer nivel. Cada término incluye su referencia legal.' }
-        : { title: `Antes del nivel ${level.order}`, text: 'Repasa en el glosario los conceptos del curso y su referencia legal.' },
+        ? { expression: 'GREETING', title: 'Empieza por lo esencial', text: 'Revisa el glosario antes de tu primer nivel. Cada término incluye su referencia legal.' }
+        : { expression: 'THINKING', title: `Antes del nivel ${level.order}`, text: 'Repasa en el glosario los conceptos del curso y su referencia legal.' },
     }
   }
   if (detail?.mastery.status === 'AVAILABLE') {
     return {
       title: detail.mastery.title, meta: `Prueba final · ${detail.mastery.questionCount} reactivos`,
       action: 'Presentar examen de maestría', href: `${route}/nivel/${detail.mastery.publicId}`,
-      lex: { title: 'Antes del examen', text: `Son ${detail.mastery.questionCount} reactivos. Repasa el glosario antes de comenzar.` },
+      lex: { expression: 'THINKING', title: 'Antes del examen', text: `Son ${detail.mastery.questionCount} reactivos. Repasa el glosario antes de comenzar.` },
     }
   }
   return {
     title: course.title, meta: courseStateLabel(course), action: 'Ver ruta', href: route,
-    lex: { title: 'Antes de responder', text: 'Abre el glosario del curso. Los términos aparecen con su referencia legal.' },
+    lex: { expression: 'GREETING', title: 'Antes de responder', text: 'Abre el glosario del curso. Los términos aparecen con su referencia legal.' },
   }
 }
 
@@ -88,6 +88,11 @@ function Icon({ children }: { children: ReactNode }) {
   )
 }
 
+const fileCheck = <><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="m9 15 2 2 4-4" /></>
+const shieldCheck = <><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></>
+const scale = <><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="M7 21h10" /><path d="M12 3v18" /><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" /></>
+const courseIcons: Record<CourseSummary['legalCode'], ReactNode> = { LFDA: scale, LFEA: fileCheck, LFPDPPP: shieldCheck }
+
 function ProgressBar({ percent }: { percent: number }) {
   return <div className="home-bar" aria-hidden="true"><i style={{ width: `${percent}%` }} /></div>
 }
@@ -96,7 +101,7 @@ function NextStepSection({ course, detail }: { course: CourseSummary; detail: Co
   const step = nextStep(course, detail)
   const route = `#/curso/${course.publicId}`
   return (
-    <>
+    <div className="home-top">
       <section className="home-next" aria-labelledby="home-next-title">
         <h2 id="home-next-title">{course.progressState === 'MASTERED' ? 'Curso acreditado' : 'Tu siguiente paso'}</h2>
         <p className="home-next__course"><span className="legal-code">{course.legalCode}</span> {course.title}</p>
@@ -113,15 +118,16 @@ function NextStepSection({ course, detail }: { course: CourseSummary; detail: Co
       </section>
       <aside className="home-lex" aria-label="Consejo de Lex">
         <div className="home-lex__tip">
-          <strong>{step.lex.title}</strong>
-          <p>{step.lex.text}</p>
-          <a href={`${route}/glosario`}>Abrir glosario</a>
+          <LexExpresion expression={step.lex.expression} alt="Lex, guía de LegalCode" />
+          <div>
+            <strong>{step.lex.title}</strong>
+            <p>{step.lex.text}</p>
+            <a href={`${route}/glosario`}>Abrir glosario</a>
+          </div>
         </div>
-        {/* A este tamaño se usa el Lex principal: las demás expresiones miden unos 250 px y se verían borrosas. */}
-        <LexAnimado alt="Lex, guía de LegalCode" />
         <LexGuide context="GLOBAL" coursePublicId={course.publicId} />
       </aside>
-    </>
+    </div>
   )
 }
 
@@ -130,7 +136,7 @@ function ProgressSection({ courses }: { courses: CourseSummary[] }) {
   const completed = sum((course) => course.completedLevels)
   const masteries = courses.filter((course) => course.progressState === 'MASTERED').length
   return (
-    <section className="home-progress" aria-labelledby="home-progress-title">
+    <section aria-labelledby="home-progress-title">
       <h2 id="home-progress-title">Tu avance</h2>
       {completed === 0 && masteries === 0
         ? <p className="home-empty">Completa tu primer nivel para ganar estrellas.</p>
@@ -155,11 +161,12 @@ function CoursesSection({ courses }: { courses: CourseSummary[] }) {
           const link = courseLink(course)
           return (
             <li className={`home-course home-course--${course.accent}`} key={course.publicId}>
-              <span className="home-course__code">{course.legalCode}</span>
+              <div className="home-course__top"><Icon>{courseIcons[course.legalCode]}</Icon><span>{course.legalCode}</span></div>
               <h3>{course.title}</h3>
-              <p><span>{courseStateLabel(course)}</span><span>{course.progressPercent}%</span></p>
+              <p>{course.description}</p>
+              <p className="home-course__progress"><span>{courseStateLabel(course)}</span><span>{course.progressPercent}%</span></p>
               <ProgressBar percent={course.progressPercent} />
-              <a href={link.href} aria-label={`${link.label}: ${course.title}`}>{link.label}</a>
+              <a href={link.href} aria-label={`${link.label}: ${course.title}`}>{link.label} →</a>
             </li>
           )
         })}
@@ -190,7 +197,7 @@ function MoreSections() {
         <h2 id="home-more-title">También puedes</h2>
         <div className="home-links">
           <a href="#/auditor">
-            <Icon><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="m9 15 2 2 4-4" /></Icon>
+            <Icon>{fileCheck}</Icon>
             <span><strong>Auditar un proyecto</strong><small>Responde un cuestionario y descarga tu reporte en PDF.</small></span>
           </a>
           <a href="#/perfil">
@@ -205,7 +212,7 @@ function MoreSections() {
           <ul className="home-achievements">
             {achievements.map((achievement) => (
               <li key={achievement.code}>
-                <Icon><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></Icon>
+                <Icon>{shieldCheck}</Icon>
                 <span><strong>{achievement.name}</strong><small>{achievement.description}</small></span>
               </li>
             ))}
@@ -236,24 +243,22 @@ export function HomePage({ session, adapter, onLogout }: HomePageProps) {
   return (
     <LearningShell session={session} active="inicio" onLogout={onLogout}>
       <div className="home">
-        <div className={data?.featured ? 'home-top' : undefined}>
-          <header>
-            <h1>Hola, {session.user.fullName.split(' ')[0]}</h1>
-            <p>{allMastered
-              ? '¡Completaste todos los cursos disponibles! Puedes repasarlos cuando quieras.'
-              : 'Aquí verás qué sigue y cómo vas.'}</p>
-          </header>
-          {data?.featured && (
-            <>
-              <NextStepSection course={data.featured} detail={data.detail} />
-              <ProgressSection courses={courses} />
-            </>
-          )}
-        </div>
+        <header>
+          <h1>Hola, {session.user.fullName.split(' ')[0]}</h1>
+          <p>{allMastered
+            ? '¡Completaste todos los cursos disponibles! Puedes repasarlos cuando quieras.'
+            : 'Aquí verás qué sigue y cómo vas.'}</p>
+        </header>
         {error ? <ErrorBlock message={error} onRetry={() => { setError(''); setReload((value) => value + 1) }} /> : null}
         {!data && !error && <LoadingBlock label="Preparando tu ruta" />}
         {data && courses.length === 0 && <p className="home-empty">Todavía no hay cursos publicados.</p>}
-        {courses.length > 1 && <CoursesSection courses={courses} />}
+        {data?.featured && (
+          <>
+            <NextStepSection course={data.featured} detail={data.detail} />
+            <ProgressSection courses={courses} />
+            {courses.length > 1 && <CoursesSection courses={courses} />}
+          </>
+        )}
         {connected && <MoreSections />}
       </div>
     </LearningShell>

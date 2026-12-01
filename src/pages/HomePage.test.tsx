@@ -55,7 +55,6 @@ it.each<[string, CourseSummary, LearningNodeStatus[], string, string]>([
   show(adapterWith([summary], async () => detail(summary, statuses)))
   await screen.findByRole('heading', { name: 'Tu siguiente paso' })
   expect(href(action)).toBe(target)
-  expect(screen.getByRole('img', { name: 'Lex, guía de LegalCode' }).getAttribute('data-testid')).toBe('lex-animado')
   expect(href('Abrir glosario')).toBe('#/curso/a/glosario')
   // Con un solo curso no se repite la sección de cursos.
   expect(screen.queryByRole('heading', { name: 'Tus cursos' })).toBeNull()

@@ -5,22 +5,16 @@
 .home { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
 .home h1, .home h2, .home h3, .home p { margin: 0; }
 .home h1, .home h2, .home h3 { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; line-height: 1.15; }
-.home h1 { margin-bottom: 8px; font-size: 44px; letter-spacing: -.04em; }
+.home h1 { margin-bottom: 8px; font-size: 32px; letter-spacing: -.04em; }
 .home h2 { margin-bottom: 16px; font-size: 22px; letter-spacing: -.02em; }
 .home h3 { overflow-wrap: anywhere; }
 .home p { color: var(--muted); line-height: 1.5; }
 .home header p { font-size: 17px; }
 
 /* Siguiente paso y consejo de Lex. */
-.home-top {
-  display: grid;
-  grid-template: "saludo lex" auto "paso lex" 1fr "avance lex" auto / minmax(0, 1fr) minmax(0, 1fr);
-  gap: 28px;
-}
-.home-top header { grid-area: saludo; padding-top: 12px; }
-.home-progress { grid-area: avance; }
+.home-top { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 20px; }
 .home-next, .home-lex { border: 2px solid #dfe8e2; border-radius: 20px; padding: 28px; }
-.home-next { grid-area: paso; display: flex; flex-direction: column; border-color: var(--green-100); background: var(--green-50); }
+.home-next { display: flex; flex-direction: column; border-color: var(--green-100); background: var(--green-50); }
 .home .home-next h2 { margin-bottom: 18px; color: var(--green-700); font-size: 16px; letter-spacing: 0; }
 .home-next h3 { margin: 8px 0; font-size: 28px; letter-spacing: -.03em; }
 .home-next__progress {
@@ -39,24 +33,11 @@
 .home-bar i { display: block; height: 100%; border-radius: inherit; background: var(--green-700); }
 
 /* El manual pide mostrar a Lex sobre una superficie blanca. */
-.home-lex { grid-area: lex; display: flex; flex-direction: column; background: white; }
-.home-lex > .lex-figura { width: 100%; height: 430px; margin: 34px 0 auto; }
-.home-lex__tip { position: relative; border-radius: 20px; background: var(--green-900); padding: 20px 22px; color: white; }
-.home-lex__tip::after {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  width: 28px;
-  height: 14px;
-  margin-left: -14px;
-  background: inherit;
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  content: "";
-}
-.home .home-lex__tip p { color: var(--green-100); }
-.home-lex__tip a { color: white; }
+.home-lex { background: white; }
+.home-lex__tip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 18px; }
+.home-lex__tip .lex-figura { width: 100%; height: 270px; }
 .home-lex__tip strong { display: block; text-wrap: balance; font: 800 20px/1.2 "Bricolage Grotesque", sans-serif; }
-.home .home-lex__tip p { margin: 6px 0 10px; }
+.home-lex__tip p { margin: 8px 0 12px; }
 .home-lex .lex-guide { margin: 20px 0 0; border-top: 1px solid #e0e8e3; padding-top: 16px; }
 /* La guía se abre bajo la figura de la tarjeta: no hace falta repetir a Lex. */
 .home-lex .lex-guide .lex-note { min-height: 0; border-radius: 12px; }
@@ -76,13 +57,17 @@
 .home-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .home-courses, .home-achievements { display: grid; margin: 0; padding: 0; list-style: none; }
 .home-courses { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
-.home-course { background: white; display: flex; flex-direction: column; border: 2px solid #dfe8e2; border-radius: 20px; padding: 20px; }
-.home-course__code { align-self: flex-start; border-radius: 99px; background: #e5f5eb; padding: 5px 11px; color: #0b5e39; font-size: 13px; font-weight: 800; }
-.home-course--coral .home-course__code { background: #fff0eb; color: #a53216; }
-.home-course--sun .home-course__code { background: #fff7d6; color: #6b5000; }
-.home-course h3 { margin: 14px 0 18px; font-size: 20px; }
-.home-course p { display: flex; justify-content: space-between; gap: 12px; margin: auto 0 9px; font-size: 14px; }
-.home-course > a { align-self: flex-start; margin-top: 16px; }
+/* Tarjetas de color del Inicio del prototipo. */
+.home-course { display: flex; flex-direction: column; border: 1px solid rgba(16, 32, 25, .16); border-radius: 23px; background: #cdeaff; padding: 26px; }
+.home-course--coral { background: #ffd5e7; }
+.home-course--sun { background: #fff3aa; }
+.home-course__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 800; }
+.home-course .home-icon { width: 62px; height: 62px; border: 2px solid var(--ink); border-radius: 17px; background: white; color: var(--ink); }
+.home-course h3 { margin: 24px 0 8px; font-size: 24px; }
+.home-course p { color: #3e5047; }
+.home .home-course__progress { display: flex; justify-content: space-between; gap: 12px; margin: auto 0 9px; padding-top: 22px; color: var(--ink); font-size: 14px; font-weight: 700; }
+.home-course .home-bar { background: rgba(16, 32, 25, .16); }
+.home-course > a { align-self: flex-start; margin-top: 18px; color: var(--ink); font-weight: 800; }
 
 /* Accesos y logros. */
 .home-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -95,18 +80,17 @@
 .home-achievements { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
 
 @media (max-width: 900px) {
-  .home-top { grid-template: "saludo" auto "paso" auto "lex" auto "avance" auto / minmax(0, 1fr); gap: 20px; }
-  .home-top header { padding-top: 0; }
-  .home h1 { font-size: 36px; }
+  .home-top { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 620px) {
   .home { gap: 32px; }
-  .home h1 { font-size: 32px; }
+  .home h1 { font-size: 28px; }
   .home-next, .home-lex { padding: 20px; }
   .home-next h3 { font-size: 24px; }
   .home-next__actions .primary-action { width: 100%; text-align: center; }
-  .home-lex > .lex-figura { height: 320px; }
+  .home-lex__tip { gap: 14px; }
+  .home-lex__tip .lex-figura { height: 220px; }
   .home-stats > div { padding: 14px 12px; }
   .home-stats dt, .home-stats dd { font-size: 13px; }
   .home-stats strong { font-size: 28px; }
