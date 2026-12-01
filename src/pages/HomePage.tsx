@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { AuthSession } from '../domain/auth'
 import { courseStateLabel, type CourseDetail, type CourseSummary, type LearningAdapter } from '../domain/learning'
 import { ErrorBlock, LearningShell, LoadingBlock } from '../components/LearningShell'
-import { LexExpresion, type LexExpression } from '../components/LexExpresion'
+import { LexAnimado } from '../components/LexAnimado'
 import { LexGuide } from '../components/LexGuide'
 import type { Profile } from './ProfilePage'
 import './HomePage.css'
@@ -26,7 +26,7 @@ interface NextStep {
   meta: string
   action: string
   href: string
-  lex: { expression: LexExpression; title: string; text: string }
+  lex: { title: string; text: string }
 }
 
 async function loadHome(adapter: LearningAdapter): Promise<HomeData> {
@@ -43,7 +43,7 @@ function nextStep(course: CourseSummary, detail: CourseDetail | null): NextStep 
   if (course.progressState === 'MASTERED') {
     return {
       title: course.title, meta: 'Maestría acreditada', action: 'Ver constancia', href: `${route}/constancia`,
-      lex: { expression: 'COMPLIANT', title: '¡Buen trabajo!', text: 'Tu maestría está acreditada. Vuelve al glosario cuando quieras repasar.' },
+      lex: { title: '¡Buen trabajo!', text: 'Tu maestría está acreditada. Vuelve al glosario cuando quieras repasar.' },
     }
   }
   const level = detail?.levels.find((node) => node.status === 'AVAILABLE')
@@ -54,20 +54,20 @@ function nextStep(course: CourseSummary, detail: CourseDetail | null): NextStep 
       action: starting ? 'Comenzar curso' : `Continuar con el nivel ${level.order}`,
       href: `${route}/nivel/${level.publicId}`,
       lex: starting
-        ? { expression: 'GREETING', title: 'Empieza por lo esencial', text: 'Revisa el glosario antes de tu primer nivel. Cada término incluye su referencia legal.' }
-        : { expression: 'THINKING', title: `Antes del nivel ${level.order}`, text: 'Repasa en el glosario los conceptos del curso y su referencia legal.' },
+        ? { title: 'Empieza por lo esencial', text: 'Revisa el glosario antes de tu primer nivel. Cada término incluye su referencia legal.' }
+        : { title: `Antes del nivel ${level.order}`, text: 'Repasa en el glosario los conceptos del curso y su referencia legal.' },
     }
   }
   if (detail?.mastery.status === 'AVAILABLE') {
     return {
       title: detail.mastery.title, meta: `Prueba final · ${detail.mastery.questionCount} reactivos`,
       action: 'Presentar examen de maestría', href: `${route}/nivel/${detail.mastery.publicId}`,
-      lex: { expression: 'THINKING', title: 'Antes del examen', text: `Son ${detail.mastery.questionCount} reactivos. Repasa el glosario antes de comenzar.` },
+      lex: { title: 'Antes del examen', text: `Son ${detail.mastery.questionCount} reactivos. Repasa el glosario antes de comenzar.` },
     }
   }
   return {
     title: course.title, meta: courseStateLabel(course), action: 'Ver ruta', href: route,
-    lex: { expression: 'GREETING', title: 'Antes de responder', text: 'Abre el glosario del curso. Los términos aparecen con su referencia legal.' },
+    lex: { title: 'Antes de responder', text: 'Abre el glosario del curso. Los términos aparecen con su referencia legal.' },
   }
 }
 
@@ -96,7 +96,7 @@ function NextStepSection({ course, detail }: { course: CourseSummary; detail: Co
   const step = nextStep(course, detail)
   const route = `#/curso/${course.publicId}`
   return (
-    <div className="home-top">
+    <>
       <section className="home-next" aria-labelledby="home-next-title">
         <h2 id="home-next-title">{course.progressState === 'MASTERED' ? 'Curso acreditado' : 'Tu siguiente paso'}</h2>
         <p className="home-next__course"><span className="legal-code">{course.legalCode}</span> {course.title}</p>
@@ -113,16 +113,15 @@ function NextStepSection({ course, detail }: { course: CourseSummary; detail: Co
       </section>
       <aside className="home-lex" aria-label="Consejo de Lex">
         <div className="home-lex__tip">
-          <LexExpresion expression={step.lex.expression} alt="Lex, guía de LegalCode" />
-          <div>
-            <strong>{step.lex.title}</strong>
-            <p>{step.lex.text}</p>
-            <a href={`${route}/glosario`}>Abrir glosario</a>
-          </div>
+          <strong>{step.lex.title}</strong>
+          <p>{step.lex.text}</p>
+          <a href={`${route}/glosario`}>Abrir glosario</a>
         </div>
+        {/* A este tamaño se usa el Lex principal: las demás expresiones miden unos 250 px y se verían borrosas. */}
+        <LexAnimado alt="Lex, guía de LegalCode" />
         <LexGuide context="GLOBAL" coursePublicId={course.publicId} />
       </aside>
-    </div>
+    </>
   )
 }
 
@@ -131,7 +130,7 @@ function ProgressSection({ courses }: { courses: CourseSummary[] }) {
   const completed = sum((course) => course.completedLevels)
   const masteries = courses.filter((course) => course.progressState === 'MASTERED').length
   return (
-    <section aria-labelledby="home-progress-title">
+    <section className="home-progress" aria-labelledby="home-progress-title">
       <h2 id="home-progress-title">Tu avance</h2>
       {completed === 0 && masteries === 0
         ? <p className="home-empty">Completa tu primer nivel para ganar estrellas.</p>
@@ -237,22 +236,24 @@ export function HomePage({ session, adapter, onLogout }: HomePageProps) {
   return (
     <LearningShell session={session} active="inicio" onLogout={onLogout}>
       <div className="home">
-        <header>
-          <h1>Hola, {session.user.fullName.split(' ')[0]}</h1>
-          <p>{allMastered
-            ? '¡Completaste todos los cursos disponibles! Puedes repasarlos cuando quieras.'
-            : 'Aquí verás qué sigue y cómo vas.'}</p>
-        </header>
+        <div className={data?.featured ? 'home-top' : undefined}>
+          <header>
+            <h1>Hola, {session.user.fullName.split(' ')[0]}</h1>
+            <p>{allMastered
+              ? '¡Completaste todos los cursos disponibles! Puedes repasarlos cuando quieras.'
+              : 'Aquí verás qué sigue y cómo vas.'}</p>
+          </header>
+          {data?.featured && (
+            <>
+              <NextStepSection course={data.featured} detail={data.detail} />
+              <ProgressSection courses={courses} />
+            </>
+          )}
+        </div>
         {error ? <ErrorBlock message={error} onRetry={() => { setError(''); setReload((value) => value + 1) }} /> : null}
         {!data && !error && <LoadingBlock label="Preparando tu ruta" />}
         {data && courses.length === 0 && <p className="home-empty">Todavía no hay cursos publicados.</p>}
-        {data?.featured && (
-          <>
-            <NextStepSection course={data.featured} detail={data.detail} />
-            <ProgressSection courses={courses} />
-            {courses.length > 1 && <CoursesSection courses={courses} />}
-          </>
-        )}
+        {courses.length > 1 && <CoursesSection courses={courses} />}
         {connected && <MoreSections />}
       </div>
     </LearningShell>
