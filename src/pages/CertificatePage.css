@@ -24,18 +24,12 @@
   padding: 10px 20px;
   font-size: 15px;
 }
+/* Toma la acción principal de la interfaz y solo ajusta la medida de la barra. */
 .certificate-toolbar .certificate-download {
   min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  border: 0;
-  border-radius: var(--radius-pill, 999px);
-  background: var(--green-900);
   padding: 10px 20px;
-  color: var(--lime-300, #d7f35a);
-  font: 700 15px var(--font-body);
-  text-decoration: none;
-  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .certificate-loading { display: grid; min-height: 100svh; place-items: center; padding: 24px; }

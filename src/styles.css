@@ -9,7 +9,9 @@
   --green-100: #d1fae2;
   --green-50: #ecfdf3;
   --green-500: #14b865;
+  --green-800: #0a5c37;
   --lime-300: #d7f35a;
+  --coral-700: #c1340f;
   --sun-300: #ffdf6b;
   --sun: #ffc21a;
   --coral: #ff5c39;
@@ -30,6 +32,7 @@
   --tracking-tight: -0.02em;
   --tracking-caps: 0.08em;
   --shadow-card: 0 1px 0 0 #e0e8e3, 0 8px 24px -12px rgba(13, 21, 17, .18);
+  --shadow-pop: 0 18px 40px -16px rgba(13, 21, 17, .35);
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -176,34 +179,41 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .legal-summary button { border: 0; background: transparent; color: var(--green-700); font-weight: 800; cursor: pointer; }
 .legal-summary p { margin: 9px 0 0; color: var(--muted); line-height: 1.5; }
 /* Acciones. La interfaz usa tres niveles y los mismos en todas las pantallas:
-   .primary-action    la acción principal de la pantalla, verde sólida.
+   .primary-action    la acción principal de la pantalla, verde profundo con texto lima.
    .secondary-action  la salida o la alternativa, con contorno.
    .text-action       la acción discreta de una barra o una tarjeta, pastilla sin contorno.
+   Todas son pastillas, como el botón de la constancia.
    Un enlace dentro de una frase sigue siendo un enlace subrayado. */
 .primary-action, .google-action, .secondary-action, .text-action {
   min-height: 50px;
-  border: 0;
-  border-radius: 12px;
-  padding: 13px 20px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.primary-action { background: var(--green-700); color: white; }
-.primary-action:hover { background: var(--green-900); }
-.primary-action:disabled { cursor: wait; opacity: .65; }
-.secondary-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  border: 2px solid var(--line);
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 13px 22px;
+  font-weight: 800;
+  cursor: pointer;
+}
+/* El par verde profundo y lima es el de la constancia y el del sello de la marca. */
+.primary-action {
+  background: var(--green-900);
+  color: var(--lime-300);
+  text-decoration: none;
+  transition: background .12s ease-out;
+}
+.primary-action:hover { background: var(--green-800); }
+.primary-action:disabled { cursor: wait; opacity: .65; }
+.secondary-action {
+  border: 1px solid #b9c9bf;
   background: white;
   color: var(--green-900);
   text-decoration: none;
 }
 .secondary-action:hover { border-color: var(--green-700); background: var(--green-50); color: var(--green-700); }
 .secondary-action:disabled { color: var(--muted); cursor: not-allowed; opacity: .7; }
-.google-action { display: flex; justify-content: space-between; border: 2px solid var(--line); background: white; color: var(--ink); }
+.google-action { justify-content: space-between; border: 2px solid var(--line); background: white; color: var(--ink); }
 .google-action span { color: var(--muted); font-size: 13px; }
 .google-action:disabled { cursor: not-allowed; opacity: .72; }
 .forgot-link { justify-self: end; margin-right: -16px; }
@@ -223,11 +233,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .home-header { display: flex; max-width: 1200px; margin: auto; align-items: center; justify-content: space-between; padding: 24px 28px; }
 .text-action {
   min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   gap: 8px;
-  border-radius: var(--radius-pill);
   background: transparent;
   padding: 11px 16px;
   color: var(--green-700);
@@ -306,35 +312,64 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .learning-header nav span { color: #6a776f; }
 .learning-header nav small { font-size: 10px; font-weight: 600; }
 .account-actions { justify-self: end; display: flex; align-items: center; gap: 7px; }
-/* Las acciones de la barra copian la medida de la navegación para que la fila se lea pareja. */
-.account-actions .text-action {
-  min-height: 38px;
-  border-radius: 9px;
-  padding: 0 14px;
-  color: #3e5147;
-}
-.account-actions .text-action:hover { background: #e6efe9; color: var(--green-900); }
-.account-actions .secondary-action {
-  min-height: 38px;
-  border-width: 1px;
-  border-color: #bfd0c5;
-  border-radius: var(--radius-pill);
-  padding: 0 16px;
-  font-size: 14px;
-}
+/* El avatar abre el panel de la cuenta; ahí viven privacidad, administración y salir.
+   Lleva el par de la marca al revés que en el sistema de diseño, porque aquí
+   el fondo de la barra es claro y el círculo tiene que ser la figura. */
+.account-menu { position: relative; }
 .account-avatar {
   display: grid;
-  text-decoration: none;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   place-items: center;
-  border: 1px solid #bfd0c5;
+  border: 0;
   border-radius: 50%;
-  background: white;
-  color: var(--green-900);
-  font-size: 12px;
-  font-weight: 800;
+  background: var(--green-900);
+  padding: 0;
+  color: var(--lime-300);
+  font: 800 13px var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
 }
+.account-avatar:hover { background: var(--green-800); }
+.account-avatar[aria-expanded="true"] { background: var(--green-700); }
+.account-menu__panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 10px);
+  right: 0;
+  display: grid;
+  width: max-content;
+  min-width: 248px;
+  max-width: min(304px, calc(100vw - 32px));
+  gap: 4px;
+  border: 1px solid var(--ink-100);
+  border-radius: 20px;
+  background: var(--surface-card);
+  padding: 8px;
+  box-shadow: var(--shadow-pop);
+}
+.account-menu__who { display: grid; gap: 2px; margin: 0; padding: 10px 14px 12px; }
+.account-menu__who strong { font: 800 15px/1.25 var(--font-display); letter-spacing: var(--tracking-tight); }
+.account-menu__who span { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.account-menu__group { display: grid; gap: 2px; border-top: 1px solid var(--ink-50); padding-top: 6px; }
+.account-menu__item {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  padding: 10px 14px;
+  color: #26332c;
+  font: 700 15px var(--font-body);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.account-menu__item:hover { background: var(--green-50); color: var(--green-900); }
+.account-menu__item[aria-current="page"] { background: #e6efe9; color: var(--green-900); }
+.account-menu__item--exit { margin-top: 2px; border-top: 1px solid var(--ink-50); border-radius: 0 0 12px 12px; color: var(--coral-700); }
+.account-menu__item--exit:hover { background: #fff1ed; color: var(--coral-700); }
 .learning-main {
   min-height: calc(100svh - 82px);
   border: 1px solid #e0e9e3;
@@ -345,15 +380,6 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .learning-main > * { width: min(1100px, 100%); margin-inline: auto; }
 .mobile-nav { display: none; }
 .button-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
-.secondary-action {
-  min-height: 50px;
-  border: 1px solid #b9c9bf;
-  border-radius: 12px;
-  padding: 13px 20px;
-  background: white;
-  color: var(--green-900);
-  font-weight: 800;
-}
 .legal-code {
   color: var(--green-700);
   font-size: 13px;
@@ -542,8 +568,6 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   .learning-header { min-height: 56px; padding: 0 16px; }
   .learning-header .brand { font-size: 20px; }
   .learning-header .brand__mark { width: 34px; height: 34px; }
-  .account-actions .text-action { display: none; }
-  .account-actions .secondary-action { padding: 0 13px; }
   .learning-main { min-height: calc(100svh - 56px); border: 0; border-radius: 0; padding: 28px 18px 88px; }
   .page-title-row { align-items: start; }
   .page-title-row > span { display: none; }
