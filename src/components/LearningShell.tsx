@@ -30,7 +30,7 @@ export function LearningShell({ session, active, onLogout, children }: LearningS
           {auditor
             ? <a className="account-avatar" href="#/perfil" aria-label={`Perfil de ${session.user.fullName}`}>{initials}</a>
             : <span className="account-avatar" aria-label={`Cuenta de ${session.user.fullName}`}>{initials}</span>}
-          <button className="text-action" type="button" onClick={onLogout}>Salir</button>
+          <button className="secondary-action" type="button" onClick={onLogout}>Salir</button>
         </div>
       </header>
       <main id="main-content" className="learning-main">{children}</main>
@@ -51,7 +51,7 @@ export function ErrorBlock({ message, onRetry }: { message: string; onRetry: () 
   return (
     <div className="error-block" role="alert">
       <p>{message}</p>
-      <button type="button" onClick={onRetry}>Reintentar</button>
+      <button className="secondary-action" type="button" onClick={onRetry}>Reintentar</button>
     </div>
   )
 }

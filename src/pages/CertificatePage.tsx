@@ -57,7 +57,7 @@ export function CertificatePage({ session, adapter, coursePublicId, versionId }:
   return (
     <div className="certificate-page">
       <header className="certificate-toolbar">
-        <a className="certificate-back" href={`#/curso/${coursePublicId}`}>Volver a la ruta</a>
+        <a className="secondary-action certificate-back" href={`#/curso/${coursePublicId}`}>Volver a la ruta</a>
         <button className="certificate-download" type="button" onClick={savePdf}>Guardar PDF</button>
       </header>
       {pdfError && <p className="cert-print-error" role="alert">No se cargó el código QR. Recarga la constancia y vuelve a intentarlo.</p>}
