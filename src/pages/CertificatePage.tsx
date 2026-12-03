@@ -99,7 +99,7 @@ export function CertificatePage({ session, adapter, coursePublicId, versionId }:
 
         <div className="cert-body">
           <div className="cert-brand">
-            <span className="cert-brand__mark" aria-hidden="true">&lt;/&gt;</span>
+            <img className="cert-brand__mark" src="/brand/legalcode-icon.png" alt="" />
             <span className="cert-brand__name">LegalCode</span>
           </div>
 
