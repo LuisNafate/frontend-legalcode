@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { BarraVoz } from '../../accesibilidad/LeerEnVozAlta'
 import { circleCheck, circleX, Glifo } from '../glifos'
 import { LexExpresion } from '../LexExpresion'
 import { reactivoDemo as reactivo } from './contenido'
@@ -41,6 +42,7 @@ export function DemoEjercicio() {
             )
           })}
         </fieldset>
+        <BarraVoz enunciado={reactivo.enunciado} opciones={reactivo.opciones} />
         <div role="status" className="demo-ejercicio__retro">
           {enviada !== null && (
             <p className={acerto ? 'retro retro--correcta' : 'retro retro--incorrecta'}>

@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { usePreferencias } from '../../accesibilidad/preferencias'
 import { circleCheck, circleX, Glifo, triangleAlert } from '../glifos'
 import type { EstadoDictamen, LeyCodigo } from './contenido'
 
@@ -19,10 +20,11 @@ export function EstadoPill({ estado }: { estado: EstadoDictamen }) {
   return <span className={`estado-pill estado-pill--${clase}`}><Glifo size={16}>{glifo}</Glifo>{etiqueta}</span>
 }
 
-/** Respeta prefers-reduced-motion y reacciona si la persona lo cambia con la página abierta. */
 const consulta = () => typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null
 
+/** Respeta prefers-reduced-motion y la preferencia del panel, y reacciona si cambian con la página abierta. */
 export function useMovimientoReducido() {
+  const { movimiento } = usePreferencias()
   const [reducido, setReducido] = useState(() => consulta()?.matches ?? false)
   useEffect(() => {
     const query = consulta()
@@ -31,5 +33,5 @@ export function useMovimientoReducido() {
     query.addEventListener('change', cambiar)
     return () => query.removeEventListener('change', cambiar)
   }, [])
-  return reducido
+  return reducido || movimiento
 }
