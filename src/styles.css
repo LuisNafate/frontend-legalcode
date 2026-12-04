@@ -36,6 +36,41 @@
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Paleta completa del Manual de Identidad (pp. 14-16). */
+  --green-200: #a4f2c6;
+  --green-300: #6be3a3;
+  --green-400: #34cf7e;
+  --green-600: #0a9652;
+  --ink-0: #ffffff;
+  --ink-25: #f7faf8;
+  --ink-400: #6f8378;
+  --ink-700: #26332c;
+  --ink-800: #17211c;
+  --sun-100: #fff4cc;
+  --sun-500: #ffc21a;
+  --sun-700: #a87400;
+  --coral-100: #ffe4dc;
+  --coral-300: #ff9c82;
+  --coral-500: #ff5c39;
+  --sky-100: #ddf1ff;
+  --sky-300: #7cc8ff;
+  --sky-500: #1e9bff;
+  --sky-700: #0062b8;
+  --berry-100: #ffe0ee;
+  --berry-300: #ff8dbe;
+  --berry-500: #f0418a;
+  --berry-700: #a8195a;
+  --lime-100: #f1fcc6;
+  --lime-500: #b5dc18;
+  --lime-700: #6e8a00;
+
+  /* Movimiento: duraciones cortas y una curva de salida suave. */
+  --motion-fast: 140ms;
+  --motion-base: 260ms;
+  --motion-slow: 520ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
 }
 
 * { box-sizing: border-box; }
@@ -43,9 +78,33 @@ body { margin: 0; min-width: 320px; min-height: 100svh; }
 button, input { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 a { color: var(--green-700); font-weight: 700; }
-button:focus-visible, input:focus-visible, a:focus-visible {
-  outline: 3px solid #1e9bff;
-  outline-offset: 3px;
+/* Foco del manual (p. 22): anillo sky-700 de 3 px con 2 px de separación (6.1:1 sobre blanco).
+   Sobre superficies oscuras el anillo es blanco para conservar al menos 3:1. */
+:focus-visible {
+  outline: 3px solid var(--sky-700);
+  outline-offset: 2px;
+}
+.on-dark :focus-visible { outline-color: var(--ink-0); }
+/* Los títulos reciben el foco al cambiar de vista solo para anunciarla; no muestran anillo. */
+h1[tabindex="-1"]:focus { outline: none; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .skip-link {
