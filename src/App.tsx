@@ -110,8 +110,11 @@ export default function App() {
   if (route === 'cookies') return <CookiesPage />
   if (route === 'terminos') return <LegalDocumentPage key="terms" adapter={authAdapter} kind="terms" />
   if (route === 'aviso-de-privacidad') return <LegalDocumentPage key="privacy" adapter={authAdapter} kind="privacyNotice" />
-  if (booting) return <EstadoPantalla tipo="carga" titulo="Preparando LegalCode…" />
   const [identityPath, search] = route.split('?')
+  const segments = route.split('/').filter(Boolean)
+  // Una ruta inexistente es 404 con o sin sesión: no hace falta esperar a consultarla.
+  if (!privateRoutes.has(segments[0] ?? '') && !publicRoutes.has(identityPath)) return <NotFound />
+  if (booting) return <EstadoPantalla tipo="carga" titulo="Preparando LegalCode…" />
   if (identityPath === 'recuperar' || identityPath === 'restablecer') {
     return <PasswordRecoveryPage key={route} confirm={identityPath === 'restablecer'} query={new URLSearchParams(search)} />
   }
@@ -126,8 +129,6 @@ export default function App() {
       </EstadoPantalla>
     )
   }
-  const segments = route.split('/').filter(Boolean)
-  const known = privateRoutes.has(segments[0] ?? '') || publicRoutes.has(identityPath)
   if (session) {
     if (useHttpIdentity && route === 'contenido' && session.user.role === 'ADMIN') {
       return <AdminContentPage session={session} onLogout={logout} />
@@ -148,7 +149,7 @@ export default function App() {
       if (segments[2] === 'constancia') return <CertificatePage key={`${coursePublicId}/${segments[3] ?? ''}`} session={session} adapter={learningAdapter} coursePublicId={coursePublicId} versionId={segments[3]} />
       return <CoursePathPage session={session} adapter={learningAdapter} coursePublicId={coursePublicId} onLogout={logout} />
     }
-    return known ? <HomePage session={session} adapter={learningAdapter} onLogout={logout} /> : <NotFound />
+    return <HomePage session={session} adapter={learningAdapter} onLogout={logout} />
   }
   if (useHttpIdentity && identityPath === 'registro-google') return <GoogleRegistration onAuthenticated={authenticated} />
   if (identityPath === 'acceso') {
@@ -161,5 +162,5 @@ export default function App() {
     return <LoginPage adapter={authAdapter} onAuthenticated={authenticated} googleError={googleError} />
   }
   if (route === 'registro') return <RegisterPage adapter={authAdapter} />
-  return known ? <LoginPage adapter={authAdapter} onAuthenticated={authenticated} /> : <NotFound />
+  return <LoginPage adapter={authAdapter} onAuthenticated={authenticated} />
 }
