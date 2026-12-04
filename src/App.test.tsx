@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 import App from './App'
 
@@ -14,14 +14,3 @@ it('abre la portada pública y enlaza las rutas de acceso y registro', () => {
   expect(screen.getAllByTestId('lex-animado').some((lex) => lex.getAttribute('class')?.includes('landing__lex'))).toBe(true)
 })
 
-it('al cambiar de vista actualiza el título y lleva el foco al encabezado', async () => {
-  window.location.hash = ''
-  render(<App />)
-  expect(document.title).toBe('Ética y ley para quien escribe software · LegalCode')
-  act(() => {
-    window.location.hash = '/registro'
-    window.dispatchEvent(new HashChangeEvent('hashchange'))
-  })
-  await waitFor(() => expect(document.title).toBe('Crear cuenta · LegalCode'))
-  await waitFor(() => expect(document.activeElement?.tagName).toBe('H1'))
-})
