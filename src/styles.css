@@ -813,3 +813,6 @@ h1[tabindex="-1"]:focus { outline: none; }
 .pagina-legal tbody tr:last-child > * { border-bottom: 0; }
 .pagina-legal code { font: 600 .9rem var(--font-mono); }
 .pagina-legal__enlaces { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 0; list-style: none; }
+.pagina-legal__meta { margin: 0 0 16px; font-weight: 600; }
+.pagina-legal__acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+.pagina-legal__visor { display: block; width: 100%; height: min(78svh, 900px); margin: 24px 0; border: 1px solid var(--ink-100); border-radius: 16px; background: var(--blanco); }

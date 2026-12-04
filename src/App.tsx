@@ -22,6 +22,7 @@ import { RegisterPage } from './pages/RegisterPage'
 import { ResultPage } from './pages/ResultPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
 import { CookiesPage } from './pages/CookiesPage'
+import { LegalDocumentPage } from './pages/LegalDocumentPage'
 import { EstadoPantalla } from './components/EstadoPantalla'
 import { useRouteAnnouncement } from './routeTitle'
 
@@ -107,6 +108,8 @@ export default function App() {
 
   if (route === 'portada') return <LandingPage />
   if (route === 'cookies') return <CookiesPage />
+  if (route === 'terminos') return <LegalDocumentPage key="terms" adapter={authAdapter} kind="terms" />
+  if (route === 'aviso-de-privacidad') return <LegalDocumentPage key="privacy" adapter={authAdapter} kind="privacyNotice" />
   if (booting) return <EstadoPantalla tipo="carga" titulo="Preparando LegalCode…" />
   const [identityPath, search] = route.split('?')
   if (identityPath === 'recuperar' || identityPath === 'restablecer') {

@@ -28,8 +28,8 @@ export function CookiesPage() {
         </div>
         <p>Puedes borrarlas desde la configuración de tu navegador; si borras <code>sessionid</code> tendrás que volver a iniciar sesión.</p>
         <ul className="pagina-legal__enlaces">
-          <li><a href="/legal/aviso-privacidad-v1.2.pdf" target="_blank" rel="noopener noreferrer">Aviso de privacidad (PDF)</a></li>
-          <li><a href="/legal/terminos-y-condiciones-v1.0.pdf" target="_blank" rel="noopener noreferrer">Términos y condiciones (PDF)</a></li>
+          <li><a href="#/aviso-de-privacidad">Aviso de privacidad</a></li>
+          <li><a href="#/terminos">Términos de uso</a></li>
           <li><a href="#/">Volver a la portada</a></li>
         </ul>
       </main>
