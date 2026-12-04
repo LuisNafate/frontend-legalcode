@@ -131,6 +131,7 @@ export function LandingPage() {
           <ul className="pie__enlaces">
             <li><a href="/legal/terminos-y-condiciones-v1.0.pdf">Términos y condiciones (PDF)</a></li>
             <li><a href="/legal/aviso-privacidad-v1.2.pdf">Aviso de privacidad (PDF)</a></li>
+            <li><a href="#/cookies">Cookies</a></li>
           </ul>
           <p>Lex responde solo con contenido del curso y no da asesoría legal.</p>
           <p>Universidad Politécnica de Chiapas · 2026</p>
